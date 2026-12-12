@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="VehicleProfile" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://addons/simcade_drive/vehicle_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+drive_type = 0
+mass_kg = 1120.0
+power_hp = 115.0
+top_speed_kmh = 185.0
+grip = 1.02
+balance = 0.40
+stability = 0.75
+responsiveness = 0.60
+drift_ability = 0.46
+downforce_kg_at_200 = 12.0
