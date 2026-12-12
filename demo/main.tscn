@@ -1,0 +1,62 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://demo/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://demo/track.gd" id="2_track"]
+[ext_resource type="Script" path="res://addons/simcade_drive/simcade_body.gd" id="3_car"]
+[ext_resource type="Script" path="res://demo/studio_car.gd" id="4_shell"]
+[ext_resource type="Script" path="res://demo/hud.gd" id="5_hud"]
+[ext_resource type="Resource" path="res://demo/profiles/fwd.tres" id="6_fwd"]
+
+[ext_resource type="Script" path="res://demo/impact_camera.gd" id="7_camera"]
+
+[sub_resource type="Environment" id="Studio"]
+background_mode = 1
+background_color = Color(0.82, 0.85, 0.88, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.91, 0.95, 1, 1)
+ambient_light_energy = 0.54
+fog_enabled = true
+fog_light_color = Color(0.82, 0.85, 0.88, 1)
+fog_density = 0.0035
+
+[node name="TestPad" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="World" type="WorldEnvironment" parent="."]
+environment = SubResource("Studio")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-49, 36, 0)
+light_color = Color(1, 0.965, 0.90, 1)
+light_energy = 0.65
+shadow_enabled = true
+shadow_bias = 0.065
+shadow_normal_bias = 1.5
+directional_shadow_max_distance = 55.0
+
+[node name="Track" type="StaticBody3D" parent="."]
+script = ExtResource("2_track")
+
+[node name="Chassis" type="RigidBody3D" parent="."]
+position = Vector3(0, 0.34, 0)
+script = ExtResource("3_car")
+profile = ExtResource("6_fwd")
+
+[node name="StudioCar" type="Node3D" parent="."]
+script = ExtResource("4_shell")
+
+[node name="Camera" type="Camera3D" parent="."]
+physics_interpolation_mode = 2
+current = true
+fov = 54.0
+script = ExtResource("7_camera")
+far = 550.0
+
+[node name="HUD" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_hud")

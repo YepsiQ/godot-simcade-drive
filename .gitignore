@@ -1,0 +1,47 @@
+# Godot 4 caches, export credentials and generated translations
+.godot/
+.import/
+.mono/
+export_credentials.cfg
+*.translation
+*.godot.uid.tmp
+*.pck
+/build/
+/dist/
+/exports/
+
+# Local settings and secrets
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.local.cfg
+credentials.json
+secrets.json
+
+# Local tooling and development notes
+.vscode/
+.idea/
+.vs/
+*.user
+*.suo
+/START_FAZ*.cmd
+/STATUS.md
+
+# Logs, temporary files and archives
+*.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+*.zip
+*.7z
+.DS_Store
+Thumbs.db
+desktop.ini
