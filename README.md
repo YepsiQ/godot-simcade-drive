@@ -3,6 +3,13 @@
 **Modular, zero-dependency vehicle physics for Godot 4.7+ and Jolt Physics 3D.** Drive a front-wheel-drive compact, a rear-wheel-drive sports car, or an all-wheel-drive powerhouse on the same physics core. Tune each car with a `VehicleProfile` resource.
 
 Written in typed GDScript. No external libraries, autoloads, or predefined controls are required.
+## Preview
+
+https://github.com/user-attachments/assets/a351a7c8-1a48-4ace-b0a7-a0dd95eaa73d
+
+https://github.com/user-attachments/assets/0248116c-11d0-442b-ae59-57124873eb62
+
+https://github.com/user-attachments/assets/fb8f7d6a-5e9a-4f5a-8eb6-0ff8ac758ca1
 
 ## Features
 
