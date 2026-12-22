@@ -1,42 +1,40 @@
-; SimcadeDrive v2.0.0
+; Engine configuration file.
+; SimcadeDrive Complete Vehicle Framework v2.0.0 — Godot 4.8+ / Jolt Physics 3D
+
 config_version=5
 
 [application]
 
-config/name="SimcadeDrive"
-config/description="Modular, zero-dependency 120 Hz simcade vehicle physics for Godot 4.7+ and Jolt Physics 3D."
+config/name="SimcadeDrive Complete Vehicle Framework"
+config/description="Modular Godot 4.8+ vehicle framework: 120 Hz Jolt simcade physics, GPU 3D destruction, deformable dirt/mud terrain, MIT VNS engine audio, exclusive body-kit slots, and automotive clearcoat shaders."
 config/version="2.0.0"
-run/main_scene="res://demo/main.tscn"
-config/features=PackedStringArray("4.7", "Forward Plus")
+run/main_scene="res://demo/showcase_demo.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[audio]
+
+buses/default_bus_layout="res://addons/simcade_audio/default_bus_layout.tres"
 
 [display]
 
-window/size/viewport_width=1280
-window/size/viewport_height=720
+window/size/viewport_width=1600
+window/size/viewport_height=900
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/simcade_drive/plugin.cfg")
+enabled=PackedStringArray("res://addons/simcade_drive/plugin.cfg", "res://addons/simcade_destruction/plugin.cfg", "res://addons/simcade_dirt/plugin.cfg", "res://addons/simcade_audio/plugin.cfg", "res://addons/simcade_mods/plugin.cfg", "res://addons/simcade_materials/plugin.cfg")
 
 [physics]
 
 common/physics_ticks_per_second=120
-common/max_physics_steps_per_frame=16
 common/physics_interpolation=true
-common/physics_jitter_fix=0.0
 3d/physics_engine="Jolt Physics"
-3d/default_gravity=9.8
-jolt_physics_3d/simulation/use_enhanced_internal_edge_removal=true
-jolt_physics_3d/queries/use_enhanced_internal_edge_removal=true
-jolt_physics_3d/motion_queries/use_enhanced_internal_edge_removal=true
-jolt_physics_3d/simulation/velocity_steps=10
-jolt_physics_3d/simulation/position_steps=4
 
 [rendering]
 
-renderer/rendering_method="forward_plus"
-renderer/rendering_method.mobile="gl_compatibility"
 anti_aliasing/quality/msaa_3d=2
-lights_and_shadows/directional_shadow/size=4096
+anti_aliasing/quality/screen_space_aa=1
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=3
+environment/glow/use_bicubic_upscale=true

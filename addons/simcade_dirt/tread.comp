@@ -1,0 +1,90 @@
+#version 450
+
+// A separate, finer relief field. One thread owns one sample in a wheel's
+// swept box. Successive contacts can erase old cleats as well as indent soil.
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 0, r8) uniform image2D imprint;
+layout(push_constant, std430) uniform Patch {
+    vec4 path;     // previous and current hub contact, XZ metres
+    vec4 axes;     // previous and current steered forward axes
+    vec4 travel;   // start arc, signed arc delta, circumference, load
+    vec4 slip;     // longitudinal drag, lateral drag, excavation, phase offset
+    vec4 grid;     // origin in texels, pitch, half extent
+#ifdef DIRTLAB_07
+    vec4 offset_px;
+#endif
+} wheel;
+
+float hash(vec2 p) {
+    vec3 v = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    v += dot(v, v.yzx + 33.33);
+    return fract((v.x + v.y) * v.z);
+}
+
+// Four offset rows of rounded, angled all-terrain blocks. The variation in
+// spacing is periodic over one complete revolution, including the angle wrap.
+float lug(float x, float arc) {
+    float rev = arc / wheel.travel.z;
+    float phase = 21.0 * rev + 0.075 * sin(18.849556 * rev) + wheel.slip.w;
+    float side = step(0.0, x);
+    float u = abs(x);
+    float row = phase + 0.34 * side;
+    float inner = abs(fract(row + 8.2 * u) - 0.5);
+    float outer = abs(fract(row + 0.60 + 3.4 * u) - 0.5);
+    float taper = 0.005 * smoothstep(0.16, 0.36, inner);
+    float block = (1.0 - smoothstep(0.020, 0.027, abs(u - 0.031) + taper))
+                * (1.0 - smoothstep(0.259, 0.355, inner));
+    float shoulder = (1.0 - smoothstep(0.019, 0.027, abs(u - 0.090) + 0.015 * outer))
+                   * (1.0 - smoothstep(0.244, 0.342, outer));
+    return max(block, shoulder);
+}
+
+void main() {
+    ivec2 pixel = ivec2(wheel.grid.xy) + ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(pixel, imageSize(imprint)))) return;
+    vec2 p = (vec2(pixel) + 0.5) * wheel.grid.z - wheel.grid.w;
+    vec2 a = wheel.path.xy;
+    vec2 ab = wheel.path.zw - a;
+    vec2 f = normalize(wheel.axes.xy + wheel.axes.zw);
+    vec2 r = vec2(-f.y, f.x);
+    // Find the closest contact in the oriented elliptical footprint. This
+    // also covers a locked wheel sliding sideways or a stationary spin.
+    vec2 radii = vec2(0.121, 0.083);
+    vec2 start = vec2(dot(p - a, r), dot(p - a, f)) / radii;
+    vec2 axis = vec2(dot(ab, r), dot(ab, f)) / radii;
+    float t = clamp(dot(start, axis) / max(dot(axis, axis), 1e-10), 0.0, 1.0);
+    f = normalize(mix(wheel.axes.xy, wheel.axes.zw, t));
+    r = vec2(-f.y, f.x);
+    vec2 d = p - (a + t * ab);
+    vec2 local = vec2(dot(d, r), dot(d, f));
+    float edge = length(local / radii);
+    if (edge >= 1.0) return;
+
+    // The longitudinal offset within the contact patch keeps a rolling
+    // tread fixed to the soil when consecutive swept segments overlap.
+    float arc = wheel.travel.x + t * wheel.travel.y + local.y;
+#ifdef DIRTLAB_07
+    float grit = hash(vec2(pixel) + wheel.offset_px.xy);
+#else
+    float grit = hash(vec2(pixel));
+#endif
+    float x = local.x + (grit - 0.5) * 0.003;
+    float scrub = clamp(length(wheel.slip.xy), 0.0, 1.0);
+    float shape = lug(x, arc);
+    if (scrub > 0.01) {
+        // Integrate the block along relative slip, not along the car heading.
+        vec2 drag = vec2(wheel.slip.y * 0.093, wheel.slip.x * 0.120);
+        float smear = 0.0;
+        for (int i = 0; i < 7; ++i) {
+            vec2 tap = vec2(x, arc) + drag * ((float(i) - 1.5) / 6.0);
+            smear += lug(tap.x, tap.y);
+        }
+        shape = mix(shape, smear / 7.0, smoothstep(0.0, 0.34, scrub));
+        shape = mix(shape, 0.61 + 0.13 * grit, 0.76 * scrub * scrub);
+    }
+    float pressure = clamp(0.56 + 0.38 * wheel.travel.w, 0.54, 1.0);
+    float depth = clamp((shape * (0.93 + 0.12 * grit) + 0.14 * wheel.slip.z) * pressure, 0.0, 1.0);
+    float influence = (1.0 - smoothstep(0.80, 1.0, edge)) * (0.84 + 0.14 * scrub);
+    float old = imageLoad(imprint, pixel).r;
+    imageStore(imprint, pixel, vec4(mix(old, depth, influence), 0.0, 0.0, 1.0));
+}

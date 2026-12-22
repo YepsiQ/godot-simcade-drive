@@ -1,132 +1,116 @@
 # Vehicle Setup & Tuning Guide
 
-This guide explains how to create a new vehicle, wire visuals to `SimcadeBody`, tune handling in the Godot Inspector, and configure multi-surface interaction.
+This guide covers configuring a vehicle across **SimcadeDrive** physics, **MotorAudio**, **Automotive Materials**, **ModificationLab**, **DestructionLab**, and **DirtLab**.
 
 ---
 
-## 1. Quick Start Scene Setup
+## 1. Core Vehicle Profile (`SimcadeDrive`)
 
-1. Create a `StaticBody3D` floor on collision layer `1`.
-2. Add a `SimcadeBody` node (or attach `res://addons/simcade_drive/simcade_body.gd` to a `RigidBody3D`).
-3. Position `SimcadeBody` at `y = profile.front_wheel_radius_m` (default `0.34 m`) above the floor, facing local **`-Z`** (`+Y` up, `+X` right).
-4. Assign a `VehicleProfile` resource (create one in the Inspector or load `demo/profiles/fwd.tres`, `rwd.tres`, or `awd.tres`).
-5. Feed inputs each physics frame via `car.controls` (or use `SimcadeInputCollector`).
-6. Sync your 3D car mesh and wheels in `_process(delta)` using `car.get_global_transform_interpolated()` and `car.telemetry`.
-
-See [`examples/minimal_vehicle.tscn`](../examples/minimal_vehicle.tscn) and [`examples/minimal_vehicle.gd`](../examples/minimal_vehicle.gd) for a complete ~50-line working scene.
-
----
-
-## 2. Creating a Custom `VehicleProfile`
-
-In the Godot Inspector, create a new **`VehicleProfile`** resource (`.tres`). You can start with just the **Core Specs** group and leave all modular sub-resources unset—sensible defaults are compiled automatically.
-
-### Core Specs
-| Parameter | Typical Range | Effect |
-| --- | --- | --- |
-| `mass_kg` | `850 – 2200` | Vehicle curb mass; springs and dampers auto-scale to preserve natural frequencies. |
-| `drive_type` | `FWD / RWD / AWD` | Driven axle layout. |
-| `front_split` | `0.25 – 0.50` | Front-axle torque fraction when `drive_type == AWD`. |
-| `power_hp` | `90 – 900` | Peak engine power in mechanical horsepower. |
-| `top_speed_kmh` | `160 – 380` | Target top speed; auto-derives aero drag when `drag_coefficient == 0.0`. |
-| `grip` | `0.95 – 1.45` | Base tire friction coefficient multiplier. |
-| `balance` | `0.35 – 0.70` | Higher shifts lateral grip bias toward the front axle (sharper turn-in / looser rear). |
-| `stability` | `0.55 – 0.90` | Increases post-peak grip retention and slip falloff width. |
-| `responsiveness` | `0.50 – 0.90` | Sharpens steering turn-in and default redline scaling. |
-| `drift_ability` | `0.40 – 0.95` | Raises differential torque bias ratio (TBR). |
-| `downforce_kg_at_200` | `0 – 250` | Aerodynamic downforce (kg-equivalent at 200 km/h), scales quadratically with speed. |
-
-### Dimensions & Chassis
-Match these to your 3D car model so the auto-generated bevelled convex hull and wheel probes align accurately:
-- `wheelbase_m`, `front_track_m`, `rear_track_m`
-- `front_wheel_radius_m`, `rear_wheel_radius_m`
-- `front_weight_distribution` (e.g. `0.59` for FWD hatchbacks, `0.51` for balanced RWD coupes, `0.54` for AWD GTs)
-- `cg_height_m` (lower reduces body roll and rollover tendency; `0.34–0.46 m` works well)
-- `hull_size_m` (`Vector3(width, height, length)`)
-- `custom_inertia` (leave at `Vector3.ZERO` to let Jolt calculate inertia from the convex hull)
-
-### Drivetrain & Brakes
-- Leave `gear_ratios` empty for automatic 6-speed ratios scaled to `top_speed_kmh`, or supply exact mechanical ratios (e.g. `[3.48, 2.24, 1.58, 1.21, 0.98, 0.81]`) together with `final_drive` and `redline_rpm`.
-- Tune `brake_strength` (`0.85–1.00`) and `brake_bias_front` (`0.58–0.68`).
-
----
-
-## 3. Modular Tuning Sub-Resources
-
-Assign any of these optional `Resource`s on `VehicleProfile` for fine control in the Inspector:
-
-- **`SimcadeSuspensionTuning` (`profile.suspension`):**
-  - Switch between `ContactMode.PATCH` (5-ray curved tread footprint, default) and `ContactMode.SPHERE` (v1.0 sphere cast).
-  - Tune `front_frequency_hz`, `rear_frequency_hz`, `travel_m`, 4-rate digressive damper ratios (`bump_low_ratio`, `bump_high_ratio`, `rebound_low_ratio`, `rebound_high_ratio`), `bumpstop_start`, `bumpstop_gain`, and `front_anti_roll` / `rear_anti_roll`.
-- **`SimcadeHandlingTuning` (`profile.handling`):**
-  - Tune keyboard `rise` / `unwind` rates, `speed_gain`, `front_grip`, `rear_grip`, `peak_deg`, `slide`, and `falloff_deg`.
-- **`SimcadeDriftTuning` (`profile.drift`):**
-  - Tune `hand_force`, `power_share`, `slide_grip`, `recovery` (rear scrub recovery time constant), `rack_gain` (extra manual countersteer lock), and `transition`.
-- **`SimcadePowertrainTuning` (`profile.powertrain`):**
-  - Tune `midrange`, `response` (throttle lag), `engine_brake`, `rolling`, `air_drag`, `shift_time`, `differential` locking, `gear_hold`, and `scrub_relief`.
-- **`AdvancedOverrides` (`profile.advanced`):**
-  - Tune `CollisionGuard` wall friction, restitution, oblique speed loss, post-impact yaw stabilization, and post-impact torque recovery.
-
----
-
-## 4. Built-in Live Feel Presets
-
-Three calibrated feel presets can be swapped at runtime without resetting vehicle speed or position:
+Every vehicle is defined by a `VehicleProfile` resource assigned to `SimcadeBody.profile`:
 
 ```gdscript
-car.apply_feel_preset(SimcadeHandlingTuning.FeelPreset.BALANCED)
-car.apply_feel_preset(SimcadeHandlingTuning.FeelPreset.AGILE)
-car.apply_feel_preset(SimcadeHandlingTuning.FeelPreset.SMOOTH)
+var profile := VehicleProfile.new()
+profile.display_name = "Custom RWD Coupe"
+profile.drive_type = VehicleProfile.DriveType.RWD
+profile.mass_kg = 1280.0
+profile.power_hp = 260.0
+profile.top_speed_kmh = 240.0
+profile.grip = 1.24
+profile.wheelbase_m = 2.58
+profile.front_track_m = 1.54
+profile.rear_track_m = 1.56
+profile.front_wheel_radius_m = 0.32
+profile.rear_wheel_radius_m = 0.32
+profile.front_weight_distribution = 0.52
+profile.cg_height_m = 0.40
+profile.redline_rpm = 7400.0
+profile.gear_ratios = PackedFloat32Array([3.50, 2.20, 1.52, 1.19, 0.985, 0.815])
+profile.final_drive = 4.10
 ```
 
-Or build a modified profile resource up front:
+### Feel Presets (`Balanced`, `Agile`, `Smooth`)
+Use `profile.with_feel_preset(SimcadeHandlingTuning.FeelPreset.BALANCED)` before spawning, or call `body.apply_feel_preset(preset)` live at runtime with zero reset.
 
-```gdscript
-var agile_profile := my_profile.with_feel_preset(SimcadeHandlingTuning.FeelPreset.AGILE)
-car.switch_profile(agile_profile, spawn_transform)
-```
-
-- **Balanced:** Crisp turn-in with predictable rear progression (default).
-- **Agile:** Faster keyboard rise/unwind, higher front bite, quicker direction changes.
-- **Smooth:** Gentler steering ramps, lower engine braking and drag for longer coasting and relaxed transitions.
+### Suspension Tuning (`SimcadeSuspensionTuning`)
+- `front_frequency_hz` / `rear_frequency_hz`: `1.6–1.8 Hz` (street comfort), `1.9–2.2 Hz` (sport/GT).
+- `bump_low_ratio` / `bump_high_ratio`: Low-speed body control (`0.42–0.50`) vs high-speed curb/bump compliance (`0.15–0.19`).
+- `rebound_low_ratio` / `rebound_high_ratio`: Controls settling after crests and curb hits (`0.71–0.84` / `0.29–0.38`).
+- `contact_mode`: `PATCH` (accepted 5-ray curved tread footprint) or `SPHERE` (legacy single-sphere probe).
 
 ---
 
-## 5. Connecting Visuals & Wheels
+## 2. Wiring MotorAudio (`addons/simcade_audio/`)
 
-Always disable physics interpolation on your visual wrapper node (`physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF`) and drive it from `car.get_global_transform_interpolated()` in `_process(delta)`:
+Ensure `audio/buses/default_bus_layout = "res://addons/simcade_audio/default_bus_layout.tres"` is set, then attach `VnsEngineSynthesizer`:
 
 ```gdscript
-func _process(delta: float) -> void:
-	var frame := car.get_global_transform_interpolated()
-	visual_root.global_transform = frame
+const Synth = preload("res://addons/simcade_audio/vns_engine_synthesizer.gd")
+const AudioBank = preload("res://addons/simcade_audio/engine_audio_profile.gd")
+const AudioMod = preload("res://addons/simcade_audio/audio_mod_state.gd")
 
-	var t := Engine.get_physics_interpolation_fraction()
-	for i in 4:
-		var w := car.telemetry.wheels[i]
-		var comp := lerpf(w.previous_compression, w.compression_m, t)
-		var travel := comp - car.get_suspension_droop(i < 2)
-		wheel_nodes[i].position = w.hub + Vector3.UP * travel
-		wheel_nodes[i].rotation = Vector3(
-			lerp_angle(w.previous_spin, w.spin_rad, t),
-			lerpf(w.previous_steer, w.steer_rad, t),
-			0.0
-		)
+var synth := Synth.new()
+add_child(synth)
+var bank := AudioBank.load_from_json("res://addons/simcade_audio/profiles/kurogane_20t_i4_mit.json")
+synth.load_profile(bank)
+
+# Optional Stock vs Sport exhaust DSP
+synth.mod_state.exhaust_type = AudioMod.ExhaustType.SPORT
+synth.mod_state.muffler_level = 0.0
+
+# Inside _physics_process(dt):
+var t := car_body.telemetry
+synth.step_audio(dt, t.rpm, car_body.controls.throttle, t.engine_load, t.gear, false, t.sync_rpm)
 ```
 
-For rich secondary body roll, brake dive, squat, bump heave, and wheel-arch clearance clamping, drive your sprung body mesh with `SimcadeBodyMotion` (see `demo/studio_car.gd`).
+Bundled MIT profiles:
+- `res://addons/simcade_audio/profiles/kurogane_20t_i4_mit.json` (2.0L Turbo I4, 900–7800 RPM)
+- `res://addons/simcade_audio/profiles/ironclad_62_v8_mit.json` (6.2L Cross-Plane V8, 720–6650 RPM)
+- `res://addons/simcade_audio/profiles/valkyrie_48_v10_mit.json` (4.8L NA V10, 1000–9150 RPM)
 
 ---
 
-## 6. Multi-Surface Interaction
+## 3. Wiring Automotive Materials (`addons/simcade_materials/`)
 
-Bind a `SimcadeSurfaceSampler` (or your own per-wheel callback) to `car.surface_response`:
-
+### On Deformable Framework Vehicles (`enamel.gdshader`)
 ```gdscript
-var sampler := SimcadeSurfaceSampler.new()
-sampler.add_zone(Rect2(-20, -120, 40, 80), SimcadeSurface.wet_asphalt(), 10)
-sampler.add_zone(Rect2(-20, -200, 40, 80), SimcadeSurface.gravel(), 10)
-car.surface_response = sampler.apply_to_wheel
+const Materials = preload("res://addons/simcade_materials/automotive_material_controller.gd")
+
+var mat_ctrl := Materials.new()
+mat_ctrl.attach_vehicle(vehicle_model_root, 1) # 1 = Crimson Pearl
+mat_ctrl.set_rain(0.75)                        # Live rain beading & airflow streaks
+
+# Each render frame (_process):
+mat_ctrl.step(dt, car_body.telemetry.speed_kmh)
 ```
 
-Built-in presets: `SimcadeSurface.asphalt()`, `wet_asphalt()`, `gravel()`, `mud()`, and `ice()`.
+### On Any Standalone Custom Mesh
+Assign `res://addons/simcade_materials/standalone/paint.gdshader`, `glass.gdshader`, `carbon.gdshader`, `machined.gdshader`, or `sidewall.gdshader` directly to a `ShaderMaterial` — zero DestructionLab or DirtLab dependency required.
+
+---
+
+## 4. Wiring Real Deformable Soil (`addons/simcade_dirt/`)
+
+1. Instantiate `Ground` + a `Region` subclass (such as `StripRegion`) and call `dirt.start(region, DirtRuntime.Settings.new())`.
+2. Bind your vehicle's physics contact hook:
+   ```gdscript
+   dirt.bind_simcade(car_body)
+   ```
+3. Attach the dynamic vehicle mud coat (`2048×1024 RGBA16F` GPU atlas):
+   ```gdscript
+   dirt.attach_coat(model_root, wheel_pivots, wheel_radii_vec4, fx_sources.atlas)
+   ```
+4. Each physics tick (`120 Hz`), copy `WheelFrame.from_simcade(car_body, car_body.telemetry)` and call `dirt.step(dt, soil_frame)` + `fx.sample(...)` + `dirt.render(...)`.
+
+---
+
+## 5. Custom Vehicle Mesh Contract for `DestructionLab` & `ModificationLab`
+
+To use `addons/simcade_destruction/` and `addons/simcade_mods/` on your own GLB vehicle:
+- Export in **Godot coordinates** (`-Z` forward, `+Y` up, `+X` right, wheel contact at `Y = 0`).
+- Root node named `<CODE>_Root` with separate mesh nodes:
+  - `<CODE>_BodyShell`, `<CODE>_FrontBumper`, `<CODE>_RearBumper`, `<CODE>_Hood`, `<CODE>_TrunkLid`, `<CODE>_SideSkirt_L/R`
+  - `<CODE>_Door_FL/FR/RL/RR` (or `Door_L/R`) with child `<CODE>_Glass_Door_*` and `<CODE>_Mirror_L/R`
+  - `<CODE>_Glass_Windshield`, `<CODE>_Glass_Rear`, `<CODE>_Headlight_L/R`, `<CODE>_Taillight_L/R`
+  - `Pivot_Knuckle_{FL,FR,RL,RR}` → `Pivot_Wheel_{FL,FR,RL,RR}` → `<CODE>_Tire_*` & `<CODE>_Wheel_*`
+- Provide a vehicle rig JSON matching [`demo/assets/profiles/CF_08.json`](../demo/assets/profiles/CF_08.json) (dimensions, wheel hubs, XPBD cage planes, GPU 3D volume bounds, mount pivots, and optional `mods` slot entries).
+- For aftermarket body-kit parts, export each part with its local origin at the **exact canonical stock pivot** (`< 0.5 mm` delta) and register it through `FrontBumperSlotController` or `ModularSlotController`.

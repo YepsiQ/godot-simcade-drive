@@ -1,0 +1,294 @@
+{
+  "schema_version": "simcade_part_contract_v1",
+  "parts": [
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_05_SideSkirt_L_SKIRT_SS",
+      "vehicle_code": "CF_05",
+      "slot_id": "SideSkirt_L",
+      "pair_group": "CF_05_SideSkirt_SKIRT_SS",
+      "side": "L",
+      "mount_parent": "CF_05_Root",
+      "replaces_stock_node": "CF_05_SideSkirt_L",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "independent_lr_damage": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_05_Door_FL",
+        "CF_05_Door_FR",
+        "CF_05_Door_RL",
+        "CF_05_Door_RR",
+        "CF_05_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        -0.825,
+        0.0,
+        0.2
+      ],
+      "local_pivot_godot_m": [
+        -0.825,
+        0.2,
+        -0.0
+      ],
+      "style_id": "SideSkirt_StreetSport",
+      "layout_family": "skirt_street_sport",
+      "triangles": 774
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_05_SideSkirt_R_SKIRT_SS",
+      "vehicle_code": "CF_05",
+      "slot_id": "SideSkirt_R",
+      "pair_group": "CF_05_SideSkirt_SKIRT_SS",
+      "side": "R",
+      "mount_parent": "CF_05_Root",
+      "replaces_stock_node": "CF_05_SideSkirt_R",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "independent_lr_damage": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_05_Door_FL",
+        "CF_05_Door_FR",
+        "CF_05_Door_RL",
+        "CF_05_Door_RR",
+        "CF_05_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        0.825,
+        0.0,
+        0.2
+      ],
+      "local_pivot_godot_m": [
+        0.825,
+        0.2,
+        -0.0
+      ],
+      "style_id": "SideSkirt_StreetSport",
+      "layout_family": "skirt_street_sport",
+      "triangles": 774
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_08_SideSkirt_L_SKIRT_SS",
+      "vehicle_code": "CF_08",
+      "slot_id": "SideSkirt_L",
+      "pair_group": "CF_08_SideSkirt_SKIRT_SS",
+      "side": "L",
+      "mount_parent": "CF_08_Root",
+      "replaces_stock_node": "CF_08_SideSkirt_L",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "independent_lr_damage": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_08_Door_L",
+        "CF_08_Door_R",
+        "CF_08_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        -0.828,
+        0.0,
+        0.162
+      ],
+      "local_pivot_godot_m": [
+        -0.828,
+        0.162,
+        -0.0
+      ],
+      "style_id": "SideSkirt_StreetSport",
+      "layout_family": "skirt_street_sport",
+      "triangles": 774
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_08_SideSkirt_R_SKIRT_SS",
+      "vehicle_code": "CF_08",
+      "slot_id": "SideSkirt_R",
+      "pair_group": "CF_08_SideSkirt_SKIRT_SS",
+      "side": "R",
+      "mount_parent": "CF_08_Root",
+      "replaces_stock_node": "CF_08_SideSkirt_R",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "independent_lr_damage": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_08_Door_L",
+        "CF_08_Door_R",
+        "CF_08_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        0.828,
+        0.0,
+        0.162
+      ],
+      "local_pivot_godot_m": [
+        0.828,
+        0.162,
+        -0.0
+      ],
+      "style_id": "SideSkirt_StreetSport",
+      "layout_family": "skirt_street_sport",
+      "triangles": 774
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_14_SideSkirt_L_SKIRT_SS",
+      "vehicle_code": "CF_14",
+      "slot_id": "SideSkirt_L",
+      "pair_group": "CF_14_SideSkirt_SKIRT_SS",
+      "side": "L",
+      "mount_parent": "CF_14_Root",
+      "replaces_stock_node": "CF_14_SideSkirt_L",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "independent_lr_damage": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_14_Door_L",
+        "CF_14_Door_R",
+        "CF_14_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        -0.889,
+        0.0,
+        0.157
+      ],
+      "local_pivot_godot_m": [
+        -0.889,
+        0.157,
+        -0.0
+      ],
+      "style_id": "SideSkirt_StreetSport",
+      "layout_family": "skirt_street_sport",
+      "triangles": 774
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_14_SideSkirt_R_SKIRT_SS",
+      "vehicle_code": "CF_14",
+      "slot_id": "SideSkirt_R",
+      "pair_group": "CF_14_SideSkirt_SKIRT_SS",
+      "side": "R",
+      "mount_parent": "CF_14_Root",
+      "replaces_stock_node": "CF_14_SideSkirt_R",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "independent_lr_damage": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_14_Door_L",
+        "CF_14_Door_R",
+        "CF_14_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        0.889,
+        0.0,
+        0.157
+      ],
+      "local_pivot_godot_m": [
+        0.889,
+        0.157,
+        -0.0
+      ],
+      "style_id": "SideSkirt_StreetSport",
+      "layout_family": "skirt_street_sport",
+      "triangles": 774
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_05_Spoiler_SPOILER_SGT",
+      "vehicle_code": "CF_05",
+      "slot_id": "Spoiler",
+      "mount_parent": "CF_05_TrunkLid",
+      "replaces_stock_node": null,
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_05_TrunkLid",
+        "CF_05_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        -0.535,
+        -0.0275
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        -0.0275,
+        0.535
+      ],
+      "style_id": "Spoiler_StreetGT",
+      "layout_family": "spoiler_street_gt",
+      "triangles": 2076
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_08_Spoiler_SPOILER_SGT",
+      "vehicle_code": "CF_08",
+      "slot_id": "Spoiler",
+      "mount_parent": "CF_08_TrunkLid",
+      "replaces_stock_node": "CF_08_Spoiler",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_08_TrunkLid",
+        "CF_08_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        -0.45,
+        0.039
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.039,
+        0.45
+      ],
+      "style_id": "Spoiler_StreetGT",
+      "layout_family": "spoiler_street_gt",
+      "triangles": 2076
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_14_Spoiler_SPOILER_SGT",
+      "vehicle_code": "CF_14",
+      "slot_id": "Spoiler",
+      "mount_parent": "CF_14_TrunkLid",
+      "replaces_stock_node": "CF_14_RearLipSpoiler",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "single_active_assembly_enforced": true,
+      "fixed_body_nodes_separate": [
+        "CF_14_TrunkLid",
+        "CF_14_BodyShell"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        -0.45,
+        0.023
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.023,
+        0.45
+      ],
+      "style_id": "Spoiler_StreetGT",
+      "layout_family": "spoiler_street_gt",
+      "triangles": 2076
+    }
+  ]
+}

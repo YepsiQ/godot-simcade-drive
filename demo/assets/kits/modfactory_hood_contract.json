@@ -1,0 +1,203 @@
+{
+  "schema_version": "simcade_part_contract_v1",
+  "parts": [
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_05_Hood_HOOD_SS",
+      "vehicle_code": "CF_05",
+      "slot_id": "Hood",
+      "mount_parent": "CF_05_Root",
+      "replaces_stock_node": "CF_05_Hood",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "stock_never_reappears_on_detach": true,
+      "detachable": true,
+      "deformable_skin": true,
+      "damage_modes_supported": [
+        "crush",
+        "buckle",
+        "latch_loosen",
+        "hinge_flutter",
+        "detach"
+      ],
+      "hinge_pivot_blender_m": [
+        0.0,
+        0.9,
+        0.905
+      ],
+      "hinge_pivot_godot_m": [
+        0.0,
+        0.905,
+        -0.9
+      ],
+      "hinge_axis_blender": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "hinge_axis_godot": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "max_open_angle_deg": 48.0,
+      "local_deform_bbox_godot": {
+        "min": [
+          -0.6689,
+          -0.2512,
+          -1.1758
+        ],
+        "max": [
+          0.6689,
+          0.0023,
+          0.0148
+        ]
+      },
+      "material_slots": [
+        "M_Paint_Silver",
+        "M_Carbon_Twill",
+        "M_Black_TrimSatin",
+        "M_Black_Plastic",
+        "M_Shadow_Gap"
+      ],
+      "material_variants_supported": [
+        "body_paint_carbon_vents",
+        "full_carbon_fiber"
+      ],
+      "style_id": "hood_street_sport",
+      "layout_family": "hood_street_sport",
+      "triangles": 23500
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_08_Hood_HOOD_SS",
+      "vehicle_code": "CF_08",
+      "slot_id": "Hood",
+      "mount_parent": "CF_08_Root",
+      "replaces_stock_node": "CF_08_Hood",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "stock_never_reappears_on_detach": true,
+      "detachable": true,
+      "deformable_skin": true,
+      "damage_modes_supported": [
+        "crush",
+        "buckle",
+        "latch_loosen",
+        "hinge_flutter",
+        "detach"
+      ],
+      "hinge_pivot_blender_m": [
+        0.0,
+        0.765,
+        0.838
+      ],
+      "hinge_pivot_godot_m": [
+        0.0,
+        0.838,
+        -0.765
+      ],
+      "hinge_axis_blender": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "hinge_axis_godot": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "max_open_angle_deg": 48.0,
+      "local_deform_bbox_godot": {
+        "min": [
+          -0.7249,
+          -0.2291,
+          -1.2954
+        ],
+        "max": [
+          0.7249,
+          0.0127,
+          0.2495
+        ]
+      },
+      "material_slots": [
+        "M_Paint_Silver",
+        "M_Carbon_Twill",
+        "M_Black_TrimSatin",
+        "M_Black_Plastic",
+        "M_Shadow_Gap"
+      ],
+      "material_variants_supported": [
+        "body_paint_carbon_vents",
+        "full_carbon_fiber"
+      ],
+      "style_id": "hood_street_sport",
+      "layout_family": "hood_street_sport",
+      "triangles": 26284
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_14_Hood_HOOD_SS",
+      "vehicle_code": "CF_14",
+      "slot_id": "Hood",
+      "mount_parent": "CF_14_Root",
+      "replaces_stock_node": "CF_14_Hood",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "stock_never_reappears_on_detach": true,
+      "detachable": true,
+      "deformable_skin": true,
+      "damage_modes_supported": [
+        "crush",
+        "buckle",
+        "latch_loosen",
+        "hinge_flutter",
+        "detach"
+      ],
+      "hinge_pivot_blender_m": [
+        0.0,
+        0.79,
+        0.85
+      ],
+      "hinge_pivot_godot_m": [
+        0.0,
+        0.85,
+        -0.79
+      ],
+      "hinge_axis_blender": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "hinge_axis_godot": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "max_open_angle_deg": 48.0,
+      "local_deform_bbox_godot": {
+        "min": [
+          -0.7506,
+          -0.2831,
+          -1.4464
+        ],
+        "max": [
+          0.7506,
+          0.0323,
+          0.2064
+        ]
+      },
+      "material_slots": [
+        "M_Paint_Silver",
+        "M_Carbon_Twill",
+        "M_Black_TrimSatin",
+        "M_Black_Plastic",
+        "M_Shadow_Gap"
+      ],
+      "material_variants_supported": [
+        "body_paint_carbon_vents",
+        "full_carbon_fiber"
+      ],
+      "style_id": "hood_street_sport",
+      "layout_family": "hood_street_sport",
+      "triangles": 30166
+    }
+  ]
+}

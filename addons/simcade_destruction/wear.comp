@@ -1,0 +1,51 @@
+#version 450
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0,rgba8) uniform image2D wear;
+layout(push_constant,std430) uniform Stamp {
+	vec4 rect;        // atlas tile origin in pixels, panel dimensions in metres
+	vec4 path;        // local start, local sliding displacement
+	vec4 impact;      // radius, paint dose, scratch density, independent seed
+	vec4 bounds;      // stamp region in local pixels
+} hit;
+float hash21(vec2 p) {
+	vec3 v=fract(vec3(p.xyx)*vec3(0.1023,0.1091,0.1537));
+	v+=dot(v,v.yzx+31.39);
+	return fract((v.x+v.z)*v.y);
+}
+void main(){
+	int scale = 2048 / imageSize(wear).x;
+	ivec2 dst = ivec2(gl_GlobalInvocationID.xy) + ivec2(hit.bounds.xy)/scale;
+	ivec2 ij = dst*scale + ivec2(scale/2);
+	if(any(greaterThanEqual(ij,ivec2(hit.bounds.zw)))) return;
+	vec2 p = (vec2(ij)+0.5)*hit.rect.zw/512.0;
+	vec2 q = p-hit.path.xy;
+	float span = max(0.001,length(hit.path.zw));
+	vec2 dir = hit.path.zw/span;
+	float s = dot(q,dir);
+	float y = dot(q,vec2(-dir.y,dir.x));
+	float radius = hit.impact.x;
+	float ds = s-clamp(s,0.0,span);
+	float d = length(vec2(ds,y))/radius;
+	if(d>=1.0) return;
+
+	float seed = hit.impact.w;
+	// Coarse flake edges and thin parallel scored lines, both confined
+	// to this contact capsule. The tangential speed chooses the stroke.
+	float grain = hash21(floor(vec2(s*120.0,y*370.0))+seed);
+	float flake = hash21(floor(p*61.0)+seed);
+	float pressure = 1.0-smoothstep(0.0,1.0,d);
+	float core = pressure*(0.42+0.41*grain+0.17*flake);
+	float peel = smoothstep(0.19,0.84,core*hit.impact.y);
+	float width = clamp(0.0105/max(hit.impact.z,0.18),0.005,0.036);
+	float stripe = (y+0.0016*sin(s*9.0+seed))/width;
+	float lane = hash21(vec2(floor(stripe),seed));
+	float score = 1.0-smoothstep(0.05,0.29,abs(fract(stripe)-0.5));
+	float line = score*smoothstep(0.25,0.65,lane)*smoothstep(0.05,0.36,pressure)*
+		smoothstep(0.03,0.19,grain)*(hit.impact.z>0.0?1.0:0.0);
+	// R exposed substrate, G scuff lines, B concentration of hairline
+	// damage, A chipped edges. Saturating accumulation never erases wear.
+	vec4 add = vec4(peel,line,core*hit.impact.y*0.60,peel*smoothstep(0.36,0.9,flake));
+	dst += ivec2(hit.rect.xy)/scale;
+	vec4 old = imageLoad(wear,dst);
+	imageStore(wear,dst,old+(1.0-old)*clamp(add,0.0,1.0));
+}

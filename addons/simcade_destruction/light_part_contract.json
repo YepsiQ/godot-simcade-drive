@@ -1,0 +1,12 @@
+{
+  "schema_version": "destructionlab_lights_v1",
+  "attachment": "rigid_housing",
+  "lens_prefix": "M_Glass_Lens",
+  "emitter_prefix": "M_Emit_",
+  "parts": [
+    {"slot_id":"Headlight_L", "node":"CF_05_Headlight_L", "end":"front", "side":"L", "strength":1.0},
+    {"slot_id":"Headlight_R", "node":"CF_05_Headlight_R", "end":"front", "side":"R", "strength":1.0},
+    {"slot_id":"Taillight_L", "node":"CF_05_Taillight_L", "end":"rear", "side":"L", "strength":0.90},
+    {"slot_id":"Taillight_R", "node":"CF_05_Taillight_R", "end":"rear", "side":"R", "strength":0.90}
+  ]
+}

@@ -1,98 +1,88 @@
-# SimcadeDrive — Architecture & Physics Reference (v2.0)
+# Architecture — SimcadeDrive Complete Vehicle Framework
 
-**License:** MIT  
-**Target Engine:** Godot 4.7+ (verified on Godot 4.7.2-stable and Godot 4.8-stable, built-in Jolt Physics 3D)  
-**Language:** Statically typed GDScript (`addons/simcade_drive/`)
+## Design Principles
 
----
-
-## 1. Design Identity & Core Principles
-
-SimcadeDrive is a **zero-dependency** simcade vehicle physics core designed to feel responsive on digital keyboards out of the box while scaling naturally to analog gamepads and steering wheels.
-
-- **Authentic Cornering & Weight Transfer:** Entering a corner too fast pushes mass wide; trail braking, throttle modulation, and clean lines are rewarded over rails-style arcade steering.
-- **Alive Suspension & Readable Body Motion:** The rigid body stays stable and predictable while the 5-ray digressive suspension and decoupled visual body solver convey brake dive, acceleration squat, corner roll, kerb impacts, and jumps.
-- **Controlled Collision Response (`CollisionGuard`):** Wall scrapes preserve momentum and align cleanly, oblique hits shed energy with a heavy feel, and head-on impacts stop squarely without pinball launches—while preserving genuine mass ratios against dynamic `RigidBody3D` targets.
-- **Zero Core Dependencies:** Core scripts in `addons/simcade_drive/` never reference `Input`, `Camera3D`, `AudioStreamPlayer3D`, `GPUParticles3D`, or `MeshInstance3D`. Optional presentation, camera, surface, and input modules live in cleanly separated subfolders.
+1. **Physics Authority Lives in `SimcadeBody`:** The vehicle is a single Jolt `RigidBody3D` running at `120 Hz` with physics interpolation enabled. Cameras, secondary sprung body motion, particle emitters, paint shaders, and audio synthesizers strictly *read* telemetry and never inject unphysical steering or yaw overrides.
+2. **Modular Dependency Graph (Zero Circular Dependencies):** Each subsystem is packaged as an independent Godot addon under `addons/`. You can install `addons/simcade_drive/` alone or combine it with any companion addon.
+3. **Pre-Solve & Contact Hook Decoupling:** Companion modules hook cleanly into `SimcadeBody` without modifying core driving code:
+   - `SimcadeDirt` binds `body.terrain_contact` (`Callable`) for per-wheel heightfield sink, rut normal tilt, soft-soil grip, and rolling drag.
+   - `SimcadeDestruction` subclasses `SimcadeBody` (`ImpactBody`) to capture pre-solve contact energies/chords and swaps `_engine` (`DamagedPowertrain`) when mechanical damage is active.
+   - `SimcadeAudio` consumes `telemetry.rpm`, `telemetry.engine_load`, `telemetry.gear`, `telemetry.sync_rpm`, plus the 7-key DestructionLab mechanical telemetry dictionary.
+   - `SimcadeMods` owns slot membership (`FrontBumperSlotController` / `ModularSlotController`) so DestructionLab detaches only the active assembly without ever resurrecting stock geometry.
+   - `SimcadeMaterials` owns surface clearcoat/metallic/flake/glass/rain shaders layered cleanly with DestructionLab's 3D dent/wear fields and DirtLab's mud coat.
 
 ---
 
-## 2. Rigid Body, Timing & Jolt Physics Settings
+## Module Dependency Graph
 
-Godot's built-in `VehicleBody3D` / `VehicleWheel3D` nodes are not used.
+```mermaid
+flowchart TD
+    Drive["addons/simcade_drive (Core 120 Hz Jolt Physics)"]
+    Mods["addons/simcade_mods (Exclusive Slot Controllers)"]
+    Audio["addons/simcade_audio (MIT VNS Engine/Exhaust Synth)"]
+    Mat["addons/simcade_materials (Clearcoat, Glass, Carbon, Rain)"]
+    Dirt["addons/simcade_dirt (GPU Heightfield, Ruts, Spray, Mud Coat)"]
+    Dest["addons/simcade_destruction (GPU 3D Dents, Detach, Glass, Mech, CC0 SFX)"]
+    Demo["demo/ (Unified Proving Ground + 4 CarFab Cars + 18 Kits)"]
 
-- **Physics Body (`SimcadeBody`):** Dynamic `RigidBody3D` with `custom_integrator = false`, `continuous_cd = true`, `can_sleep = false`, `center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM`, `linear_damp = 0.0`, `angular_damp = 0.0`.
-- **Simulation Cadence:** `physics_ticks_per_second = 120` (dt = 8.33 ms) with **Physics Interpolation ON** (`physics_jitter_fix = 0.0`). Cameras and visuals read `get_global_transform_interpolated()`, and teleports call `reset_physics_interpolation()`.
-- **Recommended Jolt Settings:**
-  - `physics/3d/physics_engine = "Jolt Physics"`
-  - `physics/jolt_physics_3d/simulation/use_enhanced_internal_edge_removal = true`
-  - `physics/jolt_physics_3d/queries/use_enhanced_internal_edge_removal = true`
-  - `physics/jolt_physics_3d/motion_queries/use_enhanced_internal_edge_removal = true`
-  - `physics/jolt_physics_3d/simulation/velocity_steps = 10`, `position_steps = 4`
-- **Collision Hull:** Single bevelled `ConvexPolygonShape3D` with 20° lower bumper bevels and rounded corners, `PhysicsMaterial(friction = 0.0, bounce = 0.0)` so wall friction is governed deterministically by `CollisionGuard`.
-- **Track Topology:** Welded vertices under a single `StaticBody3D` allow Jolt's enhanced internal edge removal to eliminate ghost seam hits.
-
----
-
-## 3. Suspension, Multi-Ray Contact & Surface Hooks
-
-- **Five-Ray Tread Patch (`ContactMode.PATCH`, default):** Samples five rays arranged along a curved longitudinal tread footprint and gently crowned lateral shoulders. The highest valid support carries the wheel while incident normals are blended across the footprint, avoiding single-ray snagging on kerbs and seams.
-- **Legacy Sphere Cast (`ContactMode.SPHERE`):** Preserves the `v1.0` single `SphereShape3D` `ShapeCast3D` probe (radius 0.85 × wheel radius) for backwards compatibility or lightweight AI/traffic LOD.
-- **Normal Slope Filter:** Contacts with `normal.dot(up) < cos(45°)` are rejected so walls cannot trigger vertical spring kicks.
-- **Frequency-Based 4-Rate Digressive Suspension:**
-  - Wheel spring rates are derived automatically from axle mass share (`front_weight_distribution`) and natural frequencies (`front_frequency_hz`, `rear_frequency_hz`), guaranteeing exact static equilibrium at ride height.
-  - Four damping ratios (`bump_low`, `bump_high`, `rebound_low`, `rebound_high`) join continuously at a `0.22 m/s` knee velocity so sharp kerbs are absorbed without floaty body motion.
-  - Progressive quadratic bumpstop engages past `bumpstop_start` (default 74% travel) alongside rising compression damping.
-  - Clamped equal-and-opposite axle anti-roll bars transfer roll load without pulling unloaded inside tires negative.
-  - **Landing Damping:** Only genuine four-wheel airborne flight (`>= 50 ms`) followed by descent arms temporary extra compression damping for the first landing stroke.
-- **External Terrain & Surface Hooks:**
-  - `SimcadeBody.terrain_contact`: Optional per-wheel callback that can completely override ground contact (e.g., deformable terrain / heightfield systems).
-  - `SimcadeBody.surface_response`: Lightweight per-wheel callback (`SimcadeSurfaceSampler`) modifying `grip_scale`, `soil_drag`, `soil_softness`, and `surface_name` after built-in contact queries.
+    Dirt --> Drive
+    Dest --> Drive
+    Dest --> Mods
+    Dest --> Mat
+    Dest --> Dirt
+    Demo --> Drive
+    Demo --> Mods
+    Demo --> Audio
+    Demo --> Mat
+    Demo --> Dirt
+    Demo --> Dest
+```
 
 ---
 
-## 4. Tire Model & Coupled 120 Hz Powertrain
+## 120 Hz Simulation Tick & GPU Pipeline Order
 
-- **Analytic C1 Slip Curve (`SimcadeTire.curve`):** Controlled by `peak_slip`, `peak_mu`, `slide_ratio`, and `falloff_width` with zero derivative at the peak for progressive, controllable breakaway.
-- **Combined Superellipse & Load Sensitivity:** Longitudinal and lateral forces share a superellipse friction envelope (`p = 2.45`). Dynamic load sensitivity scales friction smoothly while clamping extreme unloaded spikes (`load_ratio >= 0.30`).
-- **Implicit 120 Hz Driven-Wheel Inertia (`_drive_contact`):** Driven wheels balance engine drive demand against contact patch reaction using reflected wheel inertia (`I / r²`). Excess torque spins the rim smoothly instead of clipping away, feeding wheel speed directly back into engine RPM and slip ratios.
-- **Yielding Surfaces:** Surfaces with `soil_drag > 0` dissipate rolling energy capped to remaining stopping impulse, while `soil_softness > 0` lets excess torque spin treads past peak traction on loose gravel or mud.
-- **Drivetrain & Transmission (`SimcadePowertrain`):**
-  - Supports `FWD`, `RWD`, and `AWD` (with configurable `front_split`) plus load- and speed-sensitive TBR axle differentials.
-  - Automatic transmission includes slip/drift gear-hold (preventing false downshifts when sideways) and coasting downshift hysteresis (56% vs 76% cutoff on closed throttle).
-  - Manual transmission (`manual_transmission = true`, `request_shift(+1/-1)`) with overspeed downshift guard and stall prevention at rest.
-  - Standing burnout support on 2WD layouts (throttle + brake at low speed in 1st gear).
-
----
-
-## 5. Steering Control & Skill-Based Drifting
-
-- **Digital Keyboard Engineering (`DrivingControl`):** Progressive turn-in rate tapers toward full lock, unwinds rapidly on key release, and accelerates opposite-lock direction changes—while scaling grip-limited lock smoothly with speed.
-- **Direct Analog Support:** Setting `controls.device_type = GAMEPAD` or `WHEEL` bypasses the digital keyboard ramp completely, feeding analog steering directly into the speed-sensitive steering rack.
-- **Manual Countersteer Rack Budget (`SimcadeDriftTuning`):** As rear slip builds, extra steering lock opens *strictly in the direction the player is steering*. Neutral input always centers to zero; no artificial yaw torque or automatic countersteering is ever injected.
-- **Progressive Rear Scrub Recovery:** Rear lateral grip recovers smoothly over `drift.recovery` seconds rather than snapping back in one physics tick, avoiding violent tank-slappers while rewarding clean throttle modulation.
+```mermaid
+flowchart LR
+    In["1. Input Collector (Keyboard + Gamepad)"] --> Imp["2. ImpactBody Pre-Solve Contact Capture"]
+    Imp --> Susp["3. 5-Ray PATCH Suspension + DirtLab / WheelDamage Contact Hook"]
+    Susp --> Pwt["4. Coupled Powertrain + Mechanical Damage Torque/Shift Gate"]
+    Pwt --> Tire["5. Combined-Slip Tire Model + Progressive Drift & Countersteer Budget"]
+    Tire --> Des["6. DestructionLab GPU 3D Dent & Wear Compute + Hinge/Detach + CC0 Audio"]
+    Des --> Soil["7. DirtLab GPU Heightfield/Tread Compute + OpenVDB Spray + Mud Coat Compute"]
+    Soil --> Aud["8. MotorAudio VNS Dual-Layer Synth + 7-Key Damage Hook"]
+    Aud --> Ren["9. Frame Render: Enamel Clearcoat + Rain Advection + Chase Camera"]
+```
 
 ---
 
-## 6. CollisionGuard (`_integrate_forces`)
+## Key Technical Subsystems
 
-Evaluates horizontal contact normals against pre-step velocity:
+### 1. `addons/simcade_drive/` — Core 120 Hz Jolt Physics
+- **5-Ray Curved Tread `PATCH` Suspension:** Evaluates 5 offsets across the steered wheel footprint, smooths incident road normals, applies 4-rate digressive dampers (`bump_low`, `bump_high`, `rebound_low`, `rebound_high`), progressive bumpstops, clamped anti-roll transfer, and landing damping after genuine 4-wheel flight. Falls back to single-sphere `SPHERE` probes on demand.
+- **Coupled Rim-Inertia Powertrain:** Tracks wheel spin rates, automatic and manual transmissions, slip-angle gear hold during slides, coasting downshift hysteresis, and equilibrium aerodynamic drag/downforce.
+- **Collision Guard:** Separates shallow wall scrapes from hard impacts (`impact_occurred` signal), selects post-impact recovery gear, and preserves authentic rollover thresholds without artificial glue.
 
-1. **Glancing Scrape (`< 22°`):** Low restitution, controlled tangential wall friction, and gentle nose alignment toward the barrier tangent.
-2. **Oblique Impact (`22°–58°`):** Controlled 30–50% planar speed loss, visual chassis jolt, immediate recovery downshift, and temporary low-RPM torque recovery window.
-3. **Frontal Impact (`> 58°`):** Solid stop with minimal rebound, capped vertical pop (`<= 1.5 m/s`), and immediate recovery downshift.
-4. **Dynamic Bodies (`Zone.VEHICLE`):** Preserves Jolt's real momentum transfer and mass ratios against unfrozen `RigidBody3D` vehicles/props (and anchored breakables tagged with metadata `"simcade_breakable"`).
-5. **Tunable Rollover & Seam Guard:** Single-tick flat-ground seam spikes are filtered out, while tunable side-delta, one-sided trip-ramp, and tilted-landing thresholds allow authentic rollovers when exceeded.
+### 2. `addons/simcade_destruction/` — GPU 3D Dent Fields & Mechanical Damage
+- **Godot 4.8 `volume48` DentField:** Allocates a `32×24×64 RGBA16F` live 3D displacement+stress texture on the Vulkan `RenderingDevice` plus lazy per-part frozen `Texture3DRD` snapshots so detached panels keep their exact crash deformation forever even after the car takes more hits or repairs.
+- **XPBD Crush Cage & Regional Buckling:** Combines local 3D volumetric dents with structural front/rear rail compression and panel-specific hood/fender/door/trunk buckling shaders.
+- **Mechanical Damage & MotorAudio Contract:** Tracks `EngineHealth`, `CoolingHealth`, `TransmissionHealth`, `EngineTemperature`, `MisfireIntensity`, `EngineStalled`, and `DrivetrainEfficiency` alongside per-corner brake fade, tire punctures, toe/camber misalignment, and wheel detachment.
+- **Binary Damage Persistence:** `DamageState.export_damage()` / `restore_damage()` packs the GPU dent journal, wear atlas, panel states, glass fractures, and mechanical health into a compact byte buffer.
 
----
+### 3. `addons/simcade_dirt/` — GPU Deformable Soil, Ruts & Vehicle Mud Coating
+- **Tiled Streaming WorldField:** Streams `12 m` terrain cells backed by `RG32F` macro rut heightfields (`stamp.comp`) and `R8` tire tread detail maps (`tread.comp`), synced to CPU `SoilPage` compaction data for deterministic 120 Hz suspension contact.
+- **Soft-Soil Wheel Contact (`terrain_06.gd`):** Computes real wheel sink depth, compacted vs uncompacted soil yield, exit-lip drag, lateral rut-wall normal slope, and wet-clay grip reduction directly inside `SimcadeBody.terrain_contact`.
+- **Dynamic Vehicle Contamination (`MudFX`):** Runs `regional.comp` on a `2048×1024 RGBA16F` vehicle deposit atlas + `RG16F` liquid/sediment film driven by actual wheel ejection vectors, projecting triplanar PBR mud (`dry_mud_field_001`) onto non-deformable parts (`coat.gdshader`) and mixing seamlessly into deformable panels (`deposit_layer.gdshaderinc`).
+- **Six-Way Lit OpenVDB Particles (`ParticleFX`):** Shares the same wheel contact sample for tire smoke, dust hang, mud mist, and ballistic mud clods using original OpenVDB atlases.
 
-## 7. Optional Decoupled Modules
+### 4. `addons/simcade_audio/` — Multi-Layer VNS Synthesizer
+- **ATG VNS Dual-Layer Architecture:** Independently blends on-load (`acc`) and off-load (`dec`) RPM-bracketed WAV loops across `VnsEngine` and `VnsExhaust` buses plus an isolated `VnsEvents` one-shot pool for overrun pops and shift burbles.
+- **Drivetrain Bridge & AudioModState:** Smoothly interpolates gearshift RPM/load transitions, drives Stock ↔ Sport exhaust DSP (LPF ceiling, gain, muffler damping), and modulates audio directly from DestructionLab's 7-key mechanical damage telemetry.
 
-Located in subfolders under `addons/simcade_drive/` so projects can adopt only what they need:
+### 5. `addons/simcade_mods/` — Exclusive Slot Controllers
+- Enforces single active assembly per slot (`FrontBumper`, `RearBumper`, `SideSkirt_L`, `SideSkirt_R`, `Spoiler`, `Hood`) by physically removing replaced stock nodes from the scene tree (`remove_child`) and disabling their physics/processing.
+- Audits 7 structural invariants programmatically via `audit_destruction_contract()` / `audit_contract()` (`< 0.5 mm` pivot tolerance, intact fixed body panels, zero stock resurrection on detachment).
 
-| Module | Class | Responsibility |
-| --- | --- | --- |
-| `camera/simcade_chase_camera.gd` | `SimcadeChaseCamera` | Horizon-locked chase arm, Far/Near/Hood/Low-Orbit views, obstacle sweep, speed FOV, accel pull / brake push, subtle speed vibration, mouse orbit, impact kick |
-| `presentation/simcade_body_motion.gd` | `SimcadeBodyMotion` | Presentation-only sprung chassis roll, brake dive, squat, heave, and wheel-arch clearance clamping |
-| `input/simcade_input_collector.gd` | `SimcadeInputCollector` | Auto-switching keyboard + gamepad adapter with analog stick curves, trigger deadzones, shoulder shifting, and reverse hold |
-| `surface/simcade_surface.gd`, `simcade_surface_sampler.gd` | `SimcadeSurface`, `SimcadeSurfaceSampler` | Built-in Asphalt, Wet Asphalt, Gravel, Mud, and Ice surface presets + XZ zone sampling |
+### 6. `addons/simcade_materials/` — Automotive Paint, Glass, Carbon & Rain Film
+- **Clearcoat Metallic Enamel (`enamel.gdshader` / `standalone/paint.gdshader`):** Dual-lobe GGX specular (broad metallic flake base + crisp dielectric clearcoat), Beer-Lambert pigment optical depth flop, triplanar orange-peel micro-relief, and animated rain beading/sliding film (`water.gdshaderinc` + `release.gd`).
+- **Live Non-Destructive Switching:** `AutomotiveMaterialController` swaps presets (`Emerald Metallic`, `Crimson Pearl`, `Midnight Sapphire`, `Sunset Copper`, `Liquid Silver`, `Solar Gold`, `Stealth Matte`, `Ultraviolet Pearl`) at runtime without rebuilding meshes or disturbing dent fields or mud coating.

@@ -102,6 +102,12 @@ func orbit_mouse(delta: Vector2) -> void:
 	_offset.y = clampf(_offset.y + deg_to_rad(delta.y * mouse_gain), -0.23, 0.92)
 
 
+## Immediately sets a manual orbit yaw/pitch offset (radians) and pauses auto-recenter.
+func set_orbit(yaw_rad: float, pitch_rad: float) -> void:
+	_idle = 0.0
+	_offset = Vector2(wrapf(yaw_rad, -PI, PI), clampf(pitch_rad, -0.23, 0.92))
+
+
 ## Immediately clears manual mouse orbit offset.
 func recenter_orbit() -> void:
 	_offset = Vector2.ZERO
@@ -114,9 +120,20 @@ func cycle_view() -> ViewMode:
 	return view_mode
 
 
+## Returns a human-readable label for the active [member view_mode].
+func get_view_name() -> String:
+	match view_mode:
+		ViewMode.CHASE_FAR: return "Chase Far"
+		ViewMode.CHASE_NEAR: return "Chase Near"
+		ViewMode.HOOD: return "Hood Cam"
+		ViewMode.ORBIT_LOW: return "Orbit Low"
+	return "Chase"
+
+
 ## Resets camera filters after teleporting or switching vehicles.
-func teleport() -> void:
-	recenter_orbit()
+func teleport(keep_orbit: bool = false) -> void:
+	if not keep_orbit:
+		recenter_orbit()
 	_ready_pose = false
 	_fov_state = base_fov
 	_arm_ext = 0.0

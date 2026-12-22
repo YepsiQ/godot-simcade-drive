@@ -1,0 +1,577 @@
+{
+  "schema_version": "simcade_engine_audio_profile_v1",
+  "profile_id": "valkyrie_48_v10_mit",
+  "display_name": "Valkyrie 4.8L NA V10 (MIT)",
+  "engine_family": "V10",
+  "cylinders": 10,
+  "combustion_cycle": "four_stroke",
+  "vns_hold_cylinders": 10,
+  "combustion_events_per_rev": 5.0,
+  "bank_tier": "production_licensed",
+  "commercial_redistribution": true,
+  "license_note": "MIT License \u2014 Synthesized via Xanetis/Engine-Simulator-Xanetis-edition + Ange Yaghi MIT IRs.",
+  "audio_root_rel": "../banks/valkyrie_48_v10",
+  "idle_rpm": 1000.0,
+  "redline_rpm": 9000.0,
+  "rev_limit_rpm": 9150.0,
+  "maximum_theoretical_rpm": 9600.0,
+  "is_turbo": false,
+  "max_boost_bar": 0.0,
+  "gears": [
+    3.65,
+    2.51,
+    1.86,
+    1.5,
+    1.23,
+    1.02,
+    0.84
+  ],
+  "diff_ratio": 3.42,
+  "transmission_defaults": {
+    "mode": "automatic",
+    "shift_smooth_ms": 195.0,
+    "rpm_follow_speed": 30.0,
+    "shift_load_cut": 0.82,
+    "shift_fx_intensity": 0.42
+  },
+  "limiter_defaults": {
+    "mode": "soft",
+    "soft_cut_band_rpm": 200.0,
+    "hard_cut_drop_rpm": 175.0,
+    "hard_cut_interval_s": 0.068,
+    "exhaust_redline_enabled": false,
+    "intake_redline_enabled": false,
+    "overrun_pop_enabled": true,
+    "pop_volume": 0.28,
+    "pop_rate_hz": 4.5,
+    "trigger_rpm_ratio": 0.985,
+    "original_vns_redline_min_rpm": 8800.0,
+    "original_vns_redline_volume": 0.5,
+    "original_vns_redline_min_delay": 0.05,
+    "original_vns_redline_max_delay": 0.14
+  },
+  "layers": {
+    "engine": {
+      "mixer_type": "Engine",
+      "bus_name": "VnsEngine",
+      "master_volume": 0.68,
+      "idle_volume": 0.52,
+      "max_volume_acc": 1.0,
+      "max_volume_dcc": 0.85,
+      "load_volume_acc_factor": 0.35,
+      "load_volume_dcc_factor": 0.35,
+      "load_volume_min": 0.22,
+      "load_crossover_point": 0.24,
+      "load_blend_width": 0.22,
+      "load_effectiveness_on_pitch": 0.02,
+      "auto_blip": true,
+      "keep_bank_clips_playing": true,
+      "rpm_response_time": 0.035,
+      "load_response_time": 0.02,
+      "clip_volume_response_time": 0.015,
+      "clip_pitch_response_time": 0.01,
+      "pair_hysteresis_rpm": 140.0,
+      "pair_hold_cycles": 1.0,
+      "max_pitch_ratio_beyond_pair": 1.24,
+      "distortion_intensity": 0.0,
+      "distortion_strength": 0.0,
+      "muffling_intensity": 0.3,
+      "low_pass_intensity": 0.15,
+      "low_pass_strength": 0.0,
+      "high_pass_strength": 0.0,
+      "resonance_strength": 0.0,
+      "pitch_curve": [
+        {
+          "t": 0.0,
+          "v": 1.0,
+          "in": 0.0,
+          "out": 0.0
+        },
+        {
+          "t": 1.0,
+          "v": 1.0,
+          "in": 0.0,
+          "out": 0.0
+        }
+      ],
+      "volume_curve": [
+        {
+          "t": 0.0,
+          "v": 0.55,
+          "in": 0.45,
+          "out": 0.45
+        },
+        {
+          "t": 1.0,
+          "v": 1.0,
+          "in": 0.45,
+          "out": 0.45
+        }
+      ],
+      "distortion_curve": [
+        {
+          "t": 0.0,
+          "v": 0.0,
+          "in": 0.0,
+          "out": 0.0
+        },
+        {
+          "t": 1.0,
+          "v": 0.0,
+          "in": 0.0,
+          "out": 0.0
+        }
+      ],
+      "low_pass_curve": [
+        {
+          "t": 0.0,
+          "v": 3800.0,
+          "in": 8000.0,
+          "out": 8000.0
+        },
+        {
+          "t": 1.0,
+          "v": 20500.0,
+          "in": 8000.0,
+          "out": 8000.0
+        }
+      ],
+      "acc": [
+        {
+          "rpm": 1050,
+          "path": "on/rpm_1050.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1400,
+          "path": "on/rpm_1400.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1850,
+          "path": "on/rpm_1850.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 2450,
+          "path": "on/rpm_2450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 3250,
+          "path": "on/rpm_3250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 4250,
+          "path": "on/rpm_4250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 5450,
+          "path": "on/rpm_5450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 6750,
+          "path": "on/rpm_6750.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 7950,
+          "path": "on/rpm_7950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 8950,
+          "path": "on/rpm_8950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        }
+      ],
+      "dec": [
+        {
+          "rpm": 1050,
+          "path": "off/rpm_1050.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1400,
+          "path": "off/rpm_1400.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1850,
+          "path": "off/rpm_1850.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 2450,
+          "path": "off/rpm_2450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 3250,
+          "path": "off/rpm_3250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 4250,
+          "path": "off/rpm_4250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 5450,
+          "path": "off/rpm_5450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 6750,
+          "path": "off/rpm_6750.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 7950,
+          "path": "off/rpm_7950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 8950,
+          "path": "off/rpm_8950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        }
+      ]
+    },
+    "exhaust": {
+      "mixer_type": "Exhaust",
+      "bus_name": "VnsExhaust",
+      "master_volume": 0.45,
+      "idle_volume": 0.42,
+      "max_volume_acc": 1.0,
+      "max_volume_dcc": 0.88,
+      "load_volume_acc_factor": 0.48,
+      "load_volume_dcc_factor": 0.42,
+      "load_volume_min": 0.15,
+      "load_crossover_point": 0.25,
+      "load_blend_width": 0.2,
+      "load_effectiveness_on_pitch": 0.02,
+      "auto_blip": true,
+      "keep_bank_clips_playing": true,
+      "rpm_response_time": 0.035,
+      "load_response_time": 0.02,
+      "clip_volume_response_time": 0.015,
+      "clip_pitch_response_time": 0.01,
+      "pair_hysteresis_rpm": 140.0,
+      "pair_hold_cycles": 1.0,
+      "max_pitch_ratio_beyond_pair": 1.24,
+      "distortion_intensity": 0.12,
+      "distortion_strength": 0.08,
+      "muffling_intensity": 0.1,
+      "low_pass_intensity": 0.18,
+      "low_pass_strength": 0.0,
+      "high_pass_strength": 0.0,
+      "resonance_strength": 0.0,
+      "pitch_curve": [
+        {
+          "t": 0.0,
+          "v": 1.0,
+          "in": 0.0,
+          "out": 0.0
+        },
+        {
+          "t": 1.0,
+          "v": 1.0,
+          "in": 0.0,
+          "out": 0.0
+        }
+      ],
+      "volume_curve": [
+        {
+          "t": 0.0,
+          "v": 0.45,
+          "in": 0.45,
+          "out": 0.45
+        },
+        {
+          "t": 1.0,
+          "v": 1.0,
+          "in": 0.45,
+          "out": 0.45
+        }
+      ],
+      "distortion_curve": [
+        {
+          "t": 0.0,
+          "v": 0.0,
+          "in": 0.0,
+          "out": 0.0
+        },
+        {
+          "t": 1.0,
+          "v": 0.18,
+          "in": 0.0,
+          "out": 0.0
+        }
+      ],
+      "low_pass_curve": [
+        {
+          "t": 0.0,
+          "v": 2600.0,
+          "in": 9000.0,
+          "out": 9000.0
+        },
+        {
+          "t": 1.0,
+          "v": 18000.0,
+          "in": 9000.0,
+          "out": 9000.0
+        }
+      ],
+      "acc": [
+        {
+          "rpm": 1050,
+          "path": "on/rpm_1050.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1400,
+          "path": "on/rpm_1400.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1850,
+          "path": "on/rpm_1850.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 2450,
+          "path": "on/rpm_2450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 3250,
+          "path": "on/rpm_3250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 4250,
+          "path": "on/rpm_4250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 5450,
+          "path": "on/rpm_5450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 6750,
+          "path": "on/rpm_6750.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 7950,
+          "path": "on/rpm_7950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 8950,
+          "path": "on/rpm_8950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        }
+      ],
+      "dec": [
+        {
+          "rpm": 1050,
+          "path": "off/rpm_1050.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1400,
+          "path": "off/rpm_1400.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 1850,
+          "path": "off/rpm_1850.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 2450,
+          "path": "off/rpm_2450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 3250,
+          "path": "off/rpm_3250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 4250,
+          "path": "off/rpm_4250.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 5450,
+          "path": "off/rpm_5450.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 6750,
+          "path": "off/rpm_6750.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 7950,
+          "path": "off/rpm_7950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        },
+        {
+          "rpm": 8950,
+          "path": "off/rpm_8950.wav",
+          "lo_pitch": 1.0,
+          "hi_pitch": 1.0,
+          "vol_offset": 0.0,
+          "pitch_offset": 0.0
+        }
+      ]
+    }
+  },
+  "events": {
+    "overrun_pop": {
+      "path": "events/overrun_pop_1.wav",
+      "volume": 0.34,
+      "min_rpm": 4800.0,
+      "pitch_var": 0.12
+    }
+  },
+  "raw_audition_clips": [
+    {
+      "label": "V10 Low RPM On-Load",
+      "path": "on/rpm_1050.wav"
+    },
+    {
+      "label": "V10 Mid RPM On-Load",
+      "path": "on/rpm_4250.wav"
+    },
+    {
+      "label": "V10 High RPM On-Load",
+      "path": "on/rpm_8950.wav"
+    }
+  ]
+}

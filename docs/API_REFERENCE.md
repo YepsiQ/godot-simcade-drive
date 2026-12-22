@@ -1,112 +1,130 @@
-# API Reference
+# API Reference — SimcadeDrive Complete Vehicle Framework
 
-All public classes in `addons/simcade_drive/` are statically typed GDScript classes with `class_name` declarations and relative preloads.
-
----
-
-## `SimcadeBody` (`addons/simcade_drive/simcade_body.gd`)
-
-Extends `RigidBody3D`. Core 120 Hz vehicle rigid body.
-
-### Exports & Properties
-| Member | Type | Description |
-| --- | --- | --- |
-| `profile` | `VehicleProfile` | Active vehicle specification resource. |
-| `controls` | `VehicleInputState` | Normalized driver inputs consumed every physics tick. |
-| `telemetry` | `VehicleTelemetry` | Live physics snapshot written every physics tick. |
-| `manual_transmission` | `bool` | Enables manual forward shifting via `request_shift()`. |
-| `terrain_contact` | `Callable` | Optional full per-wheel ground provider: `func(idx: int, wheel: VehicleTelemetry.Wheel, state: PhysicsDirectBodyState3D) -> bool`. |
-| `surface_response` | `Callable` | Optional lightweight surface modifier: `func(wheel: VehicleTelemetry.Wheel) -> void`. |
-
-### Signals
-| Signal | Signature | Description |
-| --- | --- | --- |
-| `impact_occurred` | `(impact: CollisionGuard.Impact)` | Emitted once per discrete barrier or dynamic-body impact. |
-| `gear_changed` | `(gear: int)` | Emitted whenever `telemetry.gear` changes (`-1` = R, `1..N` = forward). |
-| `drift_state_changed` | `(mode: VehicleTelemetry.Drift)` | Emitted when `telemetry.drift_state` transitions. |
-
-### Methods
-| Method | Description |
-| --- | --- |
-| `switch_profile(next: VehicleProfile, spawn: Transform3D) -> void` | Swaps profile, rebuilds mass/COM/inertia/hull/probes, and resets to `spawn`. |
-| `reset_to(pose: Transform3D) -> void` | Safely teleports vehicle on next physics step, clearing velocities, history, and interpolation. |
-| `apply_feel_preset(preset: SimcadeHandlingTuning.FeelPreset) -> void` | Applies `BALANCED`, `AGILE`, or `SMOOTH` live without resetting speed or position. |
-| `set_contact_mode(mode: SimcadeSuspensionTuning.ContactMode) -> void` | Switches live between `PATCH` (5-ray) and `SPHERE` contact probes. |
-| `request_shift(delta: int) -> void` | Requests `+1` upshift or `-1` downshift when `manual_transmission == true`. |
-| `get_suspension_droop(front: bool) -> float` | Static equilibrium suspension compression (m) for front or rear axle. |
-| `get_suspension_max_travel() -> float` | Maximum suspension compression travel (m). |
-| `get_compiled_config() -> ProfileCompiler` | Active compiled physics config for live inspection or tuning. |
-| `get_suspension() -> SimcadeSuspension` | Active suspension solver instance. |
+Concise reference of public classes, methods, signals, and telemetry contracts across all 6 addons.
 
 ---
 
-## `VehicleInputState` (`addons/simcade_drive/vehicle_input_state.gd`)
+## 1. `addons/simcade_drive/`
 
-- `enum Device { KEYBOARD, GAMEPAD, WHEEL, OTHER }`
-- `steer: float` (`-1.0` left .. `+1.0` right)
-- `throttle: float` (`0.0 .. 1.0`)
-- `brake: float` (`0.0 .. 1.0`)
-- `handbrake: float` (`0.0 .. 1.0`, rear axle only)
-- `shift_request: int` (`-1` reverse, `0` hold current direction, `+1` forward)
-- `external_boost: float` (`0.0 .. 1.0`, reserved hook)
-- `device_type: Device` (`KEYBOARD` applies digital ramp; `GAMEPAD`/`WHEEL` apply direct analog steering)
+### `SimcadeBody` (`extends RigidBody3D`)
+- **Exports:** `profile: VehicleProfile`
+- **Public Properties:**
+  - `controls: VehicleInputState` (`throttle`, `brake`, `steer`, `handbrake`, `shift_request`, `device_type`)
+  - `telemetry: VehicleTelemetry` (live speed, forward/side/ground m/s, gear, RPM, sync RPM, engine load, steering, drift state, body slip deg, 4× `Wheel` sub-structs)
+  - `terrain_contact: Callable` — `func(wheel_idx: int, wheel: VehicleTelemetry.Wheel, state: PhysicsDirectBodyState3D) -> bool`
+  - `surface_response: Callable` — `func(wheel: VehicleTelemetry.Wheel) -> void`
+  - `manual_transmission: bool`
+- **Methods:**
+  - `switch_profile(next: VehicleProfile, spawn: Transform3D) -> void`
+  - `apply_feel_preset(preset: SimcadeHandlingTuning.FeelPreset) -> void`
+  - `set_contact_mode(mode: SimcadeSuspensionTuning.ContactMode) -> void`
+  - `request_shift(delta: int) -> void` (`+1` upshift, `-1` downshift)
+  - `reset_to(pose: Transform3D) -> void`
+  - `get_suspension() -> SimcadeSuspension`
+  - `get_compiled_config() -> ProfileCompiler`
+  - `get_suspension_droop(front: bool) -> float` / `get_suspension_max_travel() -> float`
+- **Signals:** `impact_occurred(impact)`, `gear_changed(gear: int)`, `drift_state_changed(mode: VehicleTelemetry.Drift)`
 
----
+### `SimcadeChaseCamera` (`extends Node`)
+- **Views:** `ViewMode.CHASE_FAR`, `CHASE_NEAR`, `HOOD`, `ORBIT_LOW`
+- **Methods:** `follow(dt, camera, body, orbiting)`, `cycle_view()`, `get_view_name()`, `orbit_mouse(delta)`, `set_orbit(yaw_rad, pitch_rad)`, `recenter_orbit()`, `teleport(keep_orbit = false)`, `on_impact(hit)`
 
-## `VehicleTelemetry` (`addons/simcade_drive/vehicle_telemetry.gd`)
+### `SimcadeBodyMotion` (`extends RefCounted`)
+- **Methods:** `configure_from_dimensions(wheelbase_m, track_m, mass_kg, front_hz)`, `step(dt, accel, stroke, steer, braking, contacts) -> Vector3`, `reset()`
 
-- `enum Drift { GRIP, DRIFT_ENTRY, DRIFT_HOLD, RECOVER }`
-- `wheels: Array[Wheel]` — 4 corners (`0=FL`, `1=FR`, `2=RL`, `3=RR`), each exposing:
-  - `radius`, `hub`, `grounded`, `point`, `normal`
-  - `compression_m`, `previous_compression`, `support_n`, `load_n`, `drive_n`, `force_n`
-  - `slip_angle`, `slip_ratio`, `rolling_slip`, `rear_scrub`, `lateral_grip`
-  - `steer_rad`, `previous_steer`, `spin_rad`, `previous_spin`, `spin_rate`
-  - `grip_scale`, `soil_drag`, `soil_softness`, `soil_spin_mps`, `resistance_n`, `surface_name`
-- Vehicle-level fields:
-  - `speed_kmh`, `forward_mps`, `side_mps`, `ground_mps`
-  - `gear`, `rpm`, `sync_rpm`, `engine_load`, `hold_active`, `burnout`, `wheelspin_active`
-  - `drift_state`, `rear_slip`, `lock_amount`, `drift_factor`, `body_slip_deg`
-  - `steering`, `braking`, `recovery_left`, `pose: VisualChassisSolver.VisualChassisPose`
+### `SimcadeInputCollector` (`extends RefCounted`)
+- **Methods:** `sample(dt: float, body: SimcadeBody) -> void` (handles Keyboard + Gamepad, auto-reverse hold, and analog steering)
 
----
-
-## `CollisionGuard.Impact` (`addons/simcade_drive/collision_guard.gd`)
-
-- `enum Zone { SCRAPE, OBLIQUE, FRONTAL, VEHICLE }`
-- `zone: Zone`
-- `normal: Vector3` (world-space contact normal)
-- `angle_deg: float` (wall impact angle measured from barrier tangent)
-- `speed_before: float`, `speed_after: float` (planar speeds in m/s)
-- `delta_v: Vector3` (world-space velocity delta in m/s)
-- `hard: bool` (`true` on hard oblique/frontal/vehicle hits with `|delta_v| >= 8.0 m/s`)
+### `SimcadeSurface` & `SimcadeSurfaceSampler`
+- Lightweight built-in surface presets (`asphalt()`, `wet_asphalt()`, `gravel()`, `mud()`, `ice()`) for projects not using full GPU `simcade_dirt`.
 
 ---
 
-## Optional Companion Modules
+## 2. `addons/simcade_destruction/`
 
-### `SimcadeChaseCamera` (`addons/simcade_drive/camera/simcade_chase_camera.gd`)
-Extends `Node`.
-- `enum ViewMode { CHASE_FAR, CHASE_NEAR, HOOD, ORBIT_LOW }`
-- `follow(dt: float, camera: Camera3D, body: SimcadeBody, orbiting: bool = false) -> void`
-- `on_impact(hit: CollisionGuard.Impact) -> void`
-- `cycle_view() -> ViewMode`, `orbit_mouse(delta: Vector2) -> void`, `recenter_orbit() -> void`, `teleport() -> void`
-- Inspector groups: **Follow Arm**, **Speed Presentation** (`base_fov`, `fov_gain`, `accel_pull_m`, `brake_push_m`, `comfort_mode`), **Vibration & Impact**.
+### `Car` (`addons/simcade_destruction/car.gd`)
+- **Properties:** `body: ImpactBody`, `field: DentField`, `structure: FrontStructure`, `kit: BodyKit`, `surfaces: MaterialDamage`, `wheels: WheelDamage`, `slot: FrontBumperSlotController`, `bumper`, `hood`, `contact_events: int`
+- **Methods:**
+  - `build(scene: Node3D, spec: Dictionary, use_mod: bool, skin: SkinBinder, modern := true, full := true) -> bool`
+  - `tick(dt: float, settings: Car.Settings) -> void`
+  - `apply_contact(hit: ImpactBody.Hit, config: Car.Settings) -> void`
+  - `get_motor_audio_telemetry() -> Dictionary` — returns the 7-key mechanical health contract:
+    ```gdscript
+    {
+        "EngineHealth": float,         # 0.0..1.0
+        "CoolingHealth": float,        # 0.0..1.0
+        "TransmissionHealth": float,   # 0.0..1.0
+        "EngineTemperature": float,    # deg C (82..138)
+        "MisfireIntensity": float,     # 0.0..1.0
+        "EngineStalled": bool,
+        "DrivetrainEfficiency": float, # 0.0..1.0
+    }
+    ```
+  - `repair() -> void` — clears 3D dent field, wear atlas, glass fractures, mechanical faults, and reattaches all panels.
+  - `ready_fields() -> bool` / `failed_fields() -> bool`
 
-### `SimcadeBodyMotion` (`addons/simcade_drive/presentation/simcade_body_motion.gd`)
-Extends `RefCounted`.
-- `configure_from_dimensions(wheelbase_m: float, track_m: float, mass_kg: float, front_hz: float = 1.80) -> void`
-- `step(dt: float, accel: Vector3, stroke: Vector4, steer: float, braking: bool, contacts: int) -> Vector3` (returns `Vector3(pitch_rad, roll_rad, heave_m)`)
-- `reset() -> void`
+### `DamageState` (`addons/simcade_destruction/runtime08/damage_state.gd`)
+- `await export_damage(car) -> PackedByteArray` — serializes GPU 3D dent logs, wear, panel states, and mechanical health.
+- `DamageState.unpack(packet: PackedByteArray) -> Dictionary`
+- `DamageState.restore_damage(car, data: Dictionary, settings) -> bool`
 
-### `SimcadeInputCollector` (`addons/simcade_drive/input/simcade_input_collector.gd`)
-Extends `RefCounted`.
-- `handle_input_event(event: InputEvent, body: SimcadeBody = null) -> void`
-- `poll(dt: float, body: SimcadeBody) -> void`
-- `reset() -> void`
-- Configurable properties: `joypad_device`, `stick_deadzone`, `stick_curve`, `trigger_deadzone`, `reverse_hold_seconds`, `active_device`.
+### `CollisionSound` (`addons/simcade_destruction/collision_sound.gd`)
+- `setup(settings) -> bool` — loads the 36 CC0 WAV clips across 10 families (`body`, `crush`, `plastic`, `glass`, `wood`, `rail`, `stone`, `drop`, `drag`, `rim`).
+- `tick(dt: float)`, `car_contact(body, hit, depth)`, `fracture(pos, energy, lens)`, `environment(kind, pos, speed, kg, ratio)`, `slide(owner, pos, speed, kg, rubber)`
 
-### `SimcadeSurface` & `SimcadeSurfaceSampler` (`addons/simcade_drive/surface/`)
-- Presets: `SimcadeSurface.asphalt()`, `wet_asphalt()`, `gravel()`, `mud()`, `ice()`.
-- `SimcadeSurfaceSampler.add_zone(xz_rect: Rect2, surface: SimcadeSurface, priority: int = 0)`
-- `SimcadeSurfaceSampler.sample_at(world_pos: Vector3) -> SimcadeSurface`
-- `SimcadeSurfaceSampler.apply_to_wheel(wheel: VehicleTelemetry.Wheel)` (binds directly to `SimcadeBody.surface_response`).
+---
+
+## 3. `addons/simcade_dirt/`
+
+### `DirtRuntime` (`addons/simcade_dirt/runtime/dirt_runtime.gd`)
+- `start(area: Region, config: Settings) -> Error` — initializes tiled Vulkan heightfield + tread compute pipeline.
+- `is_ready() -> bool`
+- `bind_simcade(body: SimcadeBody) -> void` / `unbind_simcade() -> void`
+- `attach_coat(shell: Node3D, pivots: Array[Node3D], radii: Vector4, atlas: Texture2D) -> void` / `detach_vehicle() -> void`
+- `set_surface(index: int) -> void` (`0 = Dry Dirt`, `1 = Damp Soil`, `2 = Deep Mud`)
+- `set_weather(rain: float, wetness: float, puddles: float) -> void`
+- `step(dt: float, frame: WheelFrame, preview := -1) -> void`
+- `render(dt: float, jets: PackedVector4Array, angles: Vector4, source: int) -> void`
+- `sample(p: Vector2) -> Dictionary` — returns `height_m`, `rut_m`, `firmness`, `compaction`, `wetness`, `normal`, `physics`.
+- `teleport(destination: Vector3) -> void` / `close() -> void`
+
+### `VehicleCoat` (`addons/simcade_dirt/contamination/vehicle_coat.gd`)
+- `clean() -> void` — washes all accumulated mud, dust, and water film from the vehicle.
+- `toggle() -> void`, `adjust(delta_pct: int) -> void`, `set_mud_material(roughness, bump, wetness) -> void`
+
+---
+
+## 4. `addons/simcade_audio/`
+
+### `VnsEngineSynthesizer` (`extends Node`)
+- `load_profile(profile: EngineAudioProfile) -> void`
+- `step_audio(dt, physical_rpm, throttle, engine_load, gear, manual_dyno_direct = false, sync_rpm = -1.0) -> void`
+- `set_engine_layer_gain(g: float)` / `set_exhaust_layer_gain(g: float)` / `set_events_gain(g: float)` / `set_master_gain(g: float)`
+- `get_telemetry_dict() -> Dictionary`
+- **Public sub-objects:** `bridge: VnsDrivetrainBridge`, `mod_state: AudioModState` (`exhaust_type`, `muffler_level`, `engine_damage_level`, `rev_limiter_bump_rpm`)
+
+### `EngineAudioProfile` (`extends Resource`)
+- `static load_from_json(json_path: String) -> EngineAudioProfile` (supports `res://` and absolute paths).
+
+---
+
+## 5. `addons/simcade_mods/`
+
+### `FrontBumperSlotController` & `ModularSlotController` (`extends RefCounted`)
+- `setup(...) -> void` — registers stock node, unmounts it cleanly into off-tree inventory.
+- `register_mod_variant(...) -> void` — registers aftermarket GLB part carrying its canonical local pivot.
+- `equip_variant(idx: int) -> void` — unmounts all inactive variants and mounts strictly one active assembly.
+- `set_detached(detached: bool) -> void` — detaches active part without resurrecting stock geometry.
+- `audit_destruction_contract() -> Dictionary` / `audit_contract() -> Dictionary` — returns `{passed, pivot_err_mm, stock_in_tree, ...}`.
+- `free_offtree_nodes() -> void`
+
+---
+
+## 6. `addons/simcade_materials/`
+
+### `AutomotiveMaterialController` (`extends RefCounted`)
+- `PRESETS` — 8 built-in finishes (`Emerald Metallic`, `Crimson Pearl`, `Midnight Sapphire`, `Sunset Copper`, `Liquid Silver`, `Solar Gold`, `Stealth Matte`, `Ultraviolet Pearl`).
+- `attach_vehicle(shell: Node3D, initial_preset := -1) -> void`
+- `apply_preset(index: int) -> Dictionary` / `cycle_preset(delta := 1) -> Dictionary` / `get_active_preset() -> Dictionary`
+- `set_rain(intensity: float) -> void` / `toggle_rain() -> bool`
+- `step(dt: float, speed_kmh: float, parallel := false) -> void`

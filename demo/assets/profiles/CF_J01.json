@@ -1,0 +1,1810 @@
+{
+  "schema": "fleet_damage_07_v1",
+  "code": "CF_J01",
+  "label": "CF-J01",
+  "source": "res://demo/assets/vehicles/CF_J01_V3.glb",
+  "adaptive": true,
+  "axis_origin": 0.0,
+  "sizes": {
+    "length": 4.41803,
+    "width": 1.89419,
+    "mirrors": 2.0775,
+    "height": 1.3095,
+    "wheelbase": 2.6
+  },
+  "wheels": {
+    "FL": {
+      "hub": [
+        -0.773,
+        0.335,
+        -1.3
+      ],
+      "radius": 0.336,
+      "width": 0.252
+    },
+    "FR": {
+      "hub": [
+        0.773,
+        0.335,
+        -1.3
+      ],
+      "radius": 0.336,
+      "width": 0.252
+    },
+    "RL": {
+      "hub": [
+        -0.785,
+        0.335,
+        1.3
+      ],
+      "radius": 0.336,
+      "width": 0.252
+    },
+    "RR": {
+      "hub": [
+        0.785,
+        0.335,
+        1.3
+      ],
+      "radius": 0.336,
+      "width": 0.252
+    }
+  },
+  "doors": [
+    "Door_L",
+    "Door_R"
+  ],
+  "lip": "RearLipSpoiler",
+  "cage": {
+    "x": [
+      -0.91868,
+      -0.35042,
+      0.35042,
+      0.91868
+    ],
+    "y": [
+      0.22811,
+      0.53519,
+      0.85982
+    ],
+    "z": [
+      -2.17511,
+      -1.75412,
+      -1.3,
+      -0.8,
+      0,
+      0.845,
+      1.52428,
+      2.15067
+    ]
+  },
+  "gpu": {
+    "low": [
+      -1.24709,
+      -0.2,
+      -2.50824
+    ],
+    "span": [
+      2.49419,
+      1.7495,
+      5.01803
+    ],
+    "resolution": [
+      32,
+      24,
+      64
+    ]
+  },
+  "collision": [
+    [
+      0.87133,
+      0.13,
+      -1.76659,
+      1.76284
+    ],
+    [
+      0.93762,
+      0.34217,
+      -2.19024,
+      2.18556
+    ],
+    [
+      0.92342,
+      0.74576,
+      -2.11624,
+      2.12856
+    ],
+    [
+      0.68191,
+      1.2545,
+      -0.28,
+      0.80147
+    ]
+  ],
+  "mechanics": {
+    "engine": [
+      0,
+      0.57906,
+      -1.176
+    ],
+    "mid": false,
+    "cooler": [
+      0,
+      0.50887,
+      -1.94824
+    ],
+    "gearbox": [
+      0,
+      0.37727,
+      -0.55272
+    ],
+    "differential": [
+      0,
+      0.32,
+      1.3
+    ],
+    "mass": 1285,
+    "drive": "RWD"
+  },
+  "mounts": {
+    "FrontBumper": {
+      "pivot": [
+        0,
+        0.36,
+        -1.85
+      ],
+      "box": [
+        [
+          -0.88447,
+          0.13017,
+          -2.20824
+        ],
+        [
+          0.88447,
+          0.78642,
+          -1.65475
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        0,
+        0.36,
+        -1.85
+      ],
+      "anchors": [
+        [
+          -0.76715,
+          0.75142,
+          -1.85
+        ],
+        [
+          0.76715,
+          0.75142,
+          -1.85
+        ]
+      ]
+    },
+    "Hood": {
+      "pivot": [
+        0,
+        0.905,
+        -0.8
+      ],
+      "box": [
+        [
+          -0.64626,
+          0.62434,
+          -2.0247
+        ],
+        [
+          0.64626,
+          0.9288,
+          -0.78261
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        0,
+        0.905,
+        -0.8
+      ]
+    },
+    "RearBumper": {
+      "pivot": [
+        0,
+        0.42,
+        1.86
+      ],
+      "box": [
+        [
+          -0.92912,
+          0.15816,
+          1.61908
+        ],
+        [
+          0.92912,
+          0.73217,
+          2.20356
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        0,
+        0.42,
+        1.86
+      ],
+      "anchors": [
+        [
+          -0.76715,
+          0.69717,
+          1.86
+        ],
+        [
+          0.76715,
+          0.69717,
+          1.86
+        ]
+      ]
+    },
+    "TrunkLid": {
+      "pivot": [
+        0,
+        0.985,
+        1.66
+      ],
+      "box": [
+        [
+          -0.54514,
+          0.66382,
+          1.74008
+        ],
+        [
+          0.54514,
+          1.0514,
+          2.20979
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        0,
+        0.985,
+        1.66
+      ]
+    },
+    "Door_L": {
+      "pivot": [
+        -0.82,
+        0.52,
+        -0.65
+      ],
+      "box": [
+        [
+          -0.87564,
+          0.24606,
+          -0.71183
+        ],
+        [
+          -0.62841,
+          0.95232,
+          0.55244
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        -0.82,
+        0.52,
+        -0.65
+      ]
+    },
+    "Door_R": {
+      "pivot": [
+        0.82,
+        0.52,
+        -0.65
+      ],
+      "box": [
+        [
+          0.62841,
+          0.24606,
+          -0.71183
+        ],
+        [
+          0.87564,
+          0.95232,
+          0.55244
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        0.82,
+        0.52,
+        -0.65
+      ]
+    },
+    "SideSkirt_L": {
+      "pivot": [
+        -0.83,
+        0.19,
+        0
+      ],
+      "box": [
+        [
+          -0.88218,
+          0.1206,
+          -0.9375
+        ],
+        [
+          -0.79929,
+          0.25557,
+          0.93772
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        -0.83,
+        0.19,
+        0
+      ]
+    },
+    "SideSkirt_R": {
+      "pivot": [
+        0.83,
+        0.19,
+        0
+      ],
+      "box": [
+        [
+          0.79929,
+          0.1206,
+          -0.9375
+        ],
+        [
+          0.88218,
+          0.25557,
+          0.93772
+        ]
+      ],
+      "parent": "Root",
+      "local": [
+        0.83,
+        0.19,
+        0
+      ]
+    },
+    "RearLipSpoiler": {
+      "pivot": [
+        0,
+        0.985,
+        2.06
+      ],
+      "box": [
+        [
+          -0.525,
+          0.9486,
+          1.97992
+        ],
+        [
+          0.525,
+          1.0044,
+          2.15638
+        ]
+      ],
+      "parent": "TrunkLid",
+      "local": [
+        0,
+        0.0,
+        0.4
+      ]
+    }
+  },
+  "zones": {
+    "front": [
+      -2.20824,
+      -0.8
+    ],
+    "side": [
+      -0.8,
+      0.845
+    ],
+    "rear": [
+      0.845,
+      2.20356
+    ],
+    "belt": 0.87736,
+    "hood": [
+      -2.0247,
+      -0.8
+    ],
+    "lid": [
+      1.74008,
+      2.20979
+    ]
+  },
+  "stiffness": 1.01,
+  "mods": {},
+  "nodes": {
+    "Root": {
+      "id": 54,
+      "source": "CF_J01_Root",
+      "parent": "",
+      "pivot": [
+        0,
+        0,
+        0
+      ]
+    },
+    "BodyShell": {
+      "id": 0,
+      "source": "CF_J01_BodyShell",
+      "parent": "Root",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "materials": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "box": [
+        [
+          -0.94709,
+          0.12249,
+          -2.02423
+        ],
+        [
+          0.94709,
+          1.3095,
+          2.19313
+        ]
+      ]
+    },
+    "Door_L": {
+      "id": 3,
+      "source": "CF_J01_Door_L",
+      "parent": "Root",
+      "pivot": [
+        -0.82,
+        0.52,
+        -0.65
+      ],
+      "materials": [
+        0,
+        1
+      ],
+      "box": [
+        [
+          -0.87564,
+          0.24606,
+          -0.71183
+        ],
+        [
+          -0.62841,
+          0.95232,
+          0.55244
+        ]
+      ]
+    },
+    "Glass_Door_L": {
+      "id": 1,
+      "source": "CF_J01_Glass_Door_L",
+      "parent": "Door_L",
+      "pivot": [
+        -0.74,
+        1.07,
+        0.05
+      ],
+      "materials": [
+        4,
+        5
+      ],
+      "box": [
+        [
+          -0.70016,
+          0.9344,
+          -0.61291
+        ],
+        [
+          -0.54477,
+          1.24785,
+          0.45084
+        ]
+      ]
+    },
+    "Mirror_L": {
+      "id": 2,
+      "source": "CF_J01_Mirror_L",
+      "parent": "Door_L",
+      "pivot": [
+        -0.79,
+        0.9,
+        -0.44
+      ],
+      "materials": [
+        3,
+        0,
+        6
+      ],
+      "box": [
+        [
+          -1.03875,
+          0.85545,
+          -0.50314
+        ],
+        [
+          -0.80355,
+          1.01103,
+          -0.38996
+        ]
+      ]
+    },
+    "Door_R": {
+      "id": 6,
+      "source": "CF_J01_Door_R",
+      "parent": "Root",
+      "pivot": [
+        0.82,
+        0.52,
+        -0.65
+      ],
+      "materials": [
+        0,
+        1
+      ],
+      "box": [
+        [
+          0.62841,
+          0.24606,
+          -0.71183
+        ],
+        [
+          0.87564,
+          0.95232,
+          0.55244
+        ]
+      ]
+    },
+    "Glass_Door_R": {
+      "id": 4,
+      "source": "CF_J01_Glass_Door_R",
+      "parent": "Door_R",
+      "pivot": [
+        0.74,
+        1.07,
+        0.05
+      ],
+      "materials": [
+        4,
+        5
+      ],
+      "box": [
+        [
+          0.54477,
+          0.9344,
+          -0.61291
+        ],
+        [
+          0.70016,
+          1.24785,
+          0.45084
+        ]
+      ]
+    },
+    "Mirror_R": {
+      "id": 5,
+      "source": "CF_J01_Mirror_R",
+      "parent": "Door_R",
+      "pivot": [
+        0.79,
+        0.9,
+        -0.44
+      ],
+      "materials": [
+        3,
+        0,
+        6
+      ],
+      "box": [
+        [
+          0.80355,
+          0.85545,
+          -0.50314
+        ],
+        [
+          1.03875,
+          1.01103,
+          -0.38996
+        ]
+      ]
+    },
+    "Exhaust_L": {
+      "id": 7,
+      "source": "CF_J01_Exhaust_L",
+      "parent": "Root",
+      "pivot": [
+        -0.495,
+        0.185,
+        2.145
+      ],
+      "materials": [
+        7,
+        1,
+        3
+      ],
+      "box": [
+        [
+          -0.549,
+          0.155,
+          1.75
+        ],
+        [
+          0.41,
+          0.29,
+          2.125
+        ]
+      ]
+    },
+    "Exhaust_R": {
+      "id": 8,
+      "source": "CF_J01_Exhaust_R",
+      "parent": "Root",
+      "pivot": [
+        0.495,
+        0.185,
+        2.145
+      ],
+      "materials": [
+        7,
+        1
+      ],
+      "box": [
+        [
+          0.447,
+          0.155,
+          1.94
+        ],
+        [
+          0.549,
+          0.257,
+          2.125
+        ]
+      ]
+    },
+    "Fender_FL": {
+      "id": 9,
+      "source": "CF_J01_Fender_FL",
+      "parent": "Root",
+      "pivot": [
+        -0.82,
+        0.56,
+        -1.3
+      ],
+      "materials": [
+        0,
+        1,
+        3
+      ],
+      "box": [
+        [
+          -0.91329,
+          0.12549,
+          -1.69562
+        ],
+        [
+          -0.49119,
+          0.93496,
+          -0.71099
+        ]
+      ]
+    },
+    "Fender_FR": {
+      "id": 10,
+      "source": "CF_J01_Fender_FR",
+      "parent": "Root",
+      "pivot": [
+        0.82,
+        0.56,
+        -1.3
+      ],
+      "materials": [
+        0,
+        1,
+        3
+      ],
+      "box": [
+        [
+          0.49119,
+          0.12549,
+          -1.69562
+        ],
+        [
+          0.91329,
+          0.93496,
+          -0.71099
+        ]
+      ]
+    },
+    "FrontBumper": {
+      "id": 14,
+      "source": "CF_J01_FrontBumper",
+      "parent": "Root",
+      "pivot": [
+        0,
+        0.36,
+        -1.85
+      ],
+      "materials": [
+        1,
+        0,
+        3
+      ],
+      "box": [
+        [
+          -0.88447,
+          0.13017,
+          -2.20824
+        ],
+        [
+          0.88447,
+          0.78642,
+          -1.65475
+        ]
+      ]
+    },
+    "Grille_Fog_L": {
+      "id": 11,
+      "source": "CF_J01_Grille_Fog_L",
+      "parent": "FrontBumper",
+      "pivot": [
+        -0.665,
+        0.305,
+        -2.04
+      ],
+      "materials": [
+        0,
+        3,
+        8,
+        9,
+        10
+      ],
+      "box": [
+        [
+          -0.6889,
+          0.234,
+          -2.04831
+        ],
+        [
+          -0.48165,
+          0.3185,
+          -1.86825
+        ]
+      ]
+    },
+    "Grille_Fog_R": {
+      "id": 12,
+      "source": "CF_J01_Grille_Fog_R",
+      "parent": "FrontBumper",
+      "pivot": [
+        0.665,
+        0.305,
+        -2.04
+      ],
+      "materials": [
+        0,
+        3,
+        8,
+        9,
+        10
+      ],
+      "box": [
+        [
+          0.48165,
+          0.234,
+          -2.04831
+        ],
+        [
+          0.68889,
+          0.3185,
+          -1.86825
+        ]
+      ]
+    },
+    "Grille_FrontCenter": {
+      "id": 13,
+      "source": "CF_J01_Grille_FrontCenter",
+      "parent": "FrontBumper",
+      "pivot": [
+        0,
+        0.295,
+        -2.135
+      ],
+      "materials": [
+        3
+      ],
+      "box": [
+        [
+          -0.43234,
+          0.202,
+          -2.15917
+        ],
+        [
+          0.43234,
+          0.384,
+          -2.03862
+        ]
+      ]
+    },
+    "Glass_Quarter_L": {
+      "id": 15,
+      "source": "CF_J01_Glass_Quarter_L",
+      "parent": "Root",
+      "pivot": [
+        -0.72,
+        1.06,
+        0.78
+      ],
+      "materials": [
+        4,
+        5
+      ],
+      "box": [
+        [
+          -0.68731,
+          0.9612,
+          0.46876
+        ],
+        [
+          -0.55696,
+          1.22441,
+          0.95433
+        ]
+      ]
+    },
+    "Glass_Quarter_R": {
+      "id": 16,
+      "source": "CF_J01_Glass_Quarter_R",
+      "parent": "Root",
+      "pivot": [
+        0.72,
+        1.06,
+        0.78
+      ],
+      "materials": [
+        4,
+        5
+      ],
+      "box": [
+        [
+          0.55696,
+          0.9612,
+          0.46876
+        ],
+        [
+          0.68731,
+          1.22441,
+          0.95433
+        ]
+      ]
+    },
+    "Glass_Rear": {
+      "id": 17,
+      "source": "CF_J01_Glass_Rear",
+      "parent": "Root",
+      "pivot": [
+        0,
+        1.13,
+        1.25
+      ],
+      "materials": [
+        4,
+        5,
+        1,
+        11
+      ],
+      "box": [
+        [
+          -0.57322,
+          1.01189,
+          0.80147
+        ],
+        [
+          0.57325,
+          1.28569,
+          1.7453
+        ]
+      ]
+    },
+    "Glass_Windshield": {
+      "id": 18,
+      "source": "CF_J01_Glass_Windshield",
+      "parent": "Root",
+      "pivot": [
+        0,
+        1.09,
+        -0.48
+      ],
+      "materials": [
+        4,
+        5,
+        1,
+        11
+      ],
+      "box": [
+        [
+          -0.64884,
+          0.91485,
+          -0.77773
+        ],
+        [
+          0.64873,
+          1.27749,
+          -0.20469
+        ]
+      ]
+    },
+    "Headlight_L": {
+      "id": 19,
+      "source": "CF_J01_Headlight_L",
+      "parent": "Root",
+      "pivot": [
+        -0.675,
+        0.635,
+        -1.82
+      ],
+      "materials": [
+        12,
+        11,
+        9,
+        8,
+        13,
+        10,
+        14,
+        15,
+        16,
+        17
+      ],
+      "box": [
+        [
+          -0.77902,
+          0.49574,
+          -2.10915
+        ],
+        [
+          -0.33005,
+          0.70807,
+          -1.67929
+        ]
+      ]
+    },
+    "Headlight_R": {
+      "id": 20,
+      "source": "CF_J01_Headlight_R",
+      "parent": "Root",
+      "pivot": [
+        0.675,
+        0.635,
+        -1.82
+      ],
+      "materials": [
+        12,
+        11,
+        9,
+        8,
+        13,
+        10,
+        14,
+        15,
+        16,
+        17
+      ],
+      "box": [
+        [
+          0.33005,
+          0.49574,
+          -2.10924
+        ],
+        [
+          0.77884,
+          0.70807,
+          -1.67929
+        ]
+      ]
+    },
+    "Hood": {
+      "id": 21,
+      "source": "CF_J01_Hood",
+      "parent": "Root",
+      "pivot": [
+        0,
+        0.905,
+        -0.8
+      ],
+      "materials": [
+        0,
+        1
+      ],
+      "box": [
+        [
+          -0.64626,
+          0.62434,
+          -2.0247
+        ],
+        [
+          0.64626,
+          0.9288,
+          -0.78261
+        ]
+      ]
+    },
+    "Interior_Cabin": {
+      "id": 22,
+      "source": "CF_J01_Interior_Cabin",
+      "parent": "Root",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "materials": [
+        1,
+        18,
+        19,
+        20,
+        21,
+        22,
+        3,
+        23,
+        6
+      ],
+      "box": [
+        [
+          -0.7475,
+          0.175,
+          -0.75
+        ],
+        [
+          0.7475,
+          1.255,
+          1.67
+        ]
+      ]
+    },
+    "RearBumper": {
+      "id": 23,
+      "source": "CF_J01_RearBumper",
+      "parent": "Root",
+      "pivot": [
+        0,
+        0.42,
+        1.86
+      ],
+      "materials": [
+        0,
+        24,
+        25,
+        3,
+        1
+      ],
+      "box": [
+        [
+          -0.92912,
+          0.15816,
+          1.61908
+        ],
+        [
+          0.92912,
+          0.73217,
+          2.20356
+        ]
+      ]
+    },
+    "SideSkirt_L": {
+      "id": 24,
+      "source": "CF_J01_SideSkirt_L",
+      "parent": "Root",
+      "pivot": [
+        -0.83,
+        0.19,
+        0
+      ],
+      "materials": [
+        0,
+        1
+      ],
+      "box": [
+        [
+          -0.88218,
+          0.1206,
+          -0.9375
+        ],
+        [
+          -0.79929,
+          0.25557,
+          0.93772
+        ]
+      ]
+    },
+    "SideSkirt_R": {
+      "id": 25,
+      "source": "CF_J01_SideSkirt_R",
+      "parent": "Root",
+      "pivot": [
+        0.83,
+        0.19,
+        0
+      ],
+      "materials": [
+        0,
+        1
+      ],
+      "box": [
+        [
+          0.79929,
+          0.1206,
+          -0.9375
+        ],
+        [
+          0.88218,
+          0.25557,
+          0.93772
+        ]
+      ]
+    },
+    "Taillight_L": {
+      "id": 26,
+      "source": "CF_J01_Taillight_L",
+      "parent": "Root",
+      "pivot": [
+        -0.64,
+        0.77,
+        2.07
+      ],
+      "materials": [
+        26,
+        11,
+        27,
+        28,
+        8,
+        16,
+        17,
+        23,
+        14,
+        29
+      ],
+      "box": [
+        [
+          -0.79489,
+          0.71542,
+          1.86021
+        ],
+        [
+          -0.37485,
+          0.86685,
+          2.15864
+        ]
+      ]
+    },
+    "Taillight_R": {
+      "id": 27,
+      "source": "CF_J01_Taillight_R",
+      "parent": "Root",
+      "pivot": [
+        0.64,
+        0.77,
+        2.07
+      ],
+      "materials": [
+        26,
+        11,
+        27,
+        28,
+        8,
+        16,
+        17,
+        23,
+        14,
+        29
+      ],
+      "box": [
+        [
+          0.37485,
+          0.71542,
+          1.86021
+        ],
+        [
+          0.79489,
+          0.86685,
+          2.1586
+        ]
+      ]
+    },
+    "TrunkLid": {
+      "id": 29,
+      "source": "CF_J01_TrunkLid",
+      "parent": "Root",
+      "pivot": [
+        0,
+        0.985,
+        1.66
+      ],
+      "materials": [
+        0,
+        1
+      ],
+      "box": [
+        [
+          -0.54514,
+          0.66382,
+          1.74008
+        ],
+        [
+          0.54514,
+          1.0514,
+          2.20979
+        ]
+      ]
+    },
+    "RearLipSpoiler": {
+      "id": 28,
+      "source": "CF_J01_RearLipSpoiler",
+      "parent": "TrunkLid",
+      "pivot": [
+        0,
+        0.985,
+        2.06
+      ],
+      "materials": [
+        0
+      ],
+      "box": [
+        [
+          -0.525,
+          0.9486,
+          1.97992
+        ],
+        [
+          0.525,
+          1.0044,
+          2.15638
+        ]
+      ]
+    },
+    "Pivot_Knuckle_FL": {
+      "id": 35,
+      "source": "Pivot_Knuckle_FL",
+      "parent": "Root",
+      "pivot": [
+        -0.773,
+        0.335,
+        -1.3
+      ]
+    },
+    "BrakeCaliper_FL": {
+      "id": 30,
+      "source": "CF_J01_BrakeCaliper_FL",
+      "parent": "Pivot_Knuckle_FL",
+      "pivot": [
+        -0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        30
+      ],
+      "box": [
+        [
+          -0.834,
+          0.26005,
+          -1.20002
+        ],
+        [
+          -0.741,
+          0.40995,
+          -1.11867
+        ]
+      ]
+    },
+    "Pivot_Wheel_FL": {
+      "id": 34,
+      "source": "Pivot_Wheel_FL",
+      "parent": "Pivot_Knuckle_FL",
+      "pivot": [
+        -0.773,
+        0.335,
+        -1.3
+      ]
+    },
+    "BrakeDisc_FL": {
+      "id": 31,
+      "source": "CF_J01_BrakeDisc_FL",
+      "parent": "Pivot_Wheel_FL",
+      "pivot": [
+        -0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        31,
+        1
+      ],
+      "box": [
+        [
+          -0.821,
+          0.169,
+          -1.466
+        ],
+        [
+          -0.769,
+          0.501,
+          -1.134
+        ]
+      ]
+    },
+    "Tire_FL": {
+      "id": 32,
+      "source": "CF_J01_Tire_FL",
+      "parent": "Pivot_Wheel_FL",
+      "pivot": [
+        -0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        32,
+        33
+      ],
+      "box": [
+        [
+          -0.899,
+          -0.001,
+          -1.636
+        ],
+        [
+          -0.647,
+          0.671,
+          -0.964
+        ]
+      ]
+    },
+    "Wheel_FL": {
+      "id": 33,
+      "source": "CF_J01_Wheel_FL",
+      "parent": "Pivot_Wheel_FL",
+      "pivot": [
+        -0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        34,
+        35,
+        1
+      ],
+      "box": [
+        [
+          -0.894,
+          0.09,
+          -1.545
+        ],
+        [
+          -0.654,
+          0.58,
+          -1.055
+        ]
+      ]
+    },
+    "Pivot_Knuckle_FR": {
+      "id": 41,
+      "source": "Pivot_Knuckle_FR",
+      "parent": "Root",
+      "pivot": [
+        0.773,
+        0.335,
+        -1.3
+      ]
+    },
+    "BrakeCaliper_FR": {
+      "id": 36,
+      "source": "CF_J01_BrakeCaliper_FR",
+      "parent": "Pivot_Knuckle_FR",
+      "pivot": [
+        0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        30
+      ],
+      "box": [
+        [
+          0.741,
+          0.26005,
+          -1.20002
+        ],
+        [
+          0.834,
+          0.40995,
+          -1.11867
+        ]
+      ]
+    },
+    "Pivot_Wheel_FR": {
+      "id": 40,
+      "source": "Pivot_Wheel_FR",
+      "parent": "Pivot_Knuckle_FR",
+      "pivot": [
+        0.773,
+        0.335,
+        -1.3
+      ]
+    },
+    "BrakeDisc_FR": {
+      "id": 37,
+      "source": "CF_J01_BrakeDisc_FR",
+      "parent": "Pivot_Wheel_FR",
+      "pivot": [
+        0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        31,
+        1
+      ],
+      "box": [
+        [
+          0.769,
+          0.169,
+          -1.466
+        ],
+        [
+          0.821,
+          0.501,
+          -1.134
+        ]
+      ]
+    },
+    "Tire_FR": {
+      "id": 38,
+      "source": "CF_J01_Tire_FR",
+      "parent": "Pivot_Wheel_FR",
+      "pivot": [
+        0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        32,
+        33
+      ],
+      "box": [
+        [
+          0.647,
+          -0.001,
+          -1.636
+        ],
+        [
+          0.899,
+          0.671,
+          -0.964
+        ]
+      ]
+    },
+    "Wheel_FR": {
+      "id": 39,
+      "source": "CF_J01_Wheel_FR",
+      "parent": "Pivot_Wheel_FR",
+      "pivot": [
+        0.773,
+        0.335,
+        -1.3
+      ],
+      "materials": [
+        34,
+        35,
+        1
+      ],
+      "box": [
+        [
+          0.654,
+          0.09,
+          -1.545
+        ],
+        [
+          0.894,
+          0.58,
+          -1.055
+        ]
+      ]
+    },
+    "Pivot_Knuckle_RL": {
+      "id": 47,
+      "source": "Pivot_Knuckle_RL",
+      "parent": "Root",
+      "pivot": [
+        -0.785,
+        0.335,
+        1.3
+      ]
+    },
+    "BrakeCaliper_RL": {
+      "id": 42,
+      "source": "CF_J01_BrakeCaliper_RL",
+      "parent": "Pivot_Knuckle_RL",
+      "pivot": [
+        -0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        30
+      ],
+      "box": [
+        [
+          -0.846,
+          0.27441,
+          1.12903
+        ],
+        [
+          -0.753,
+          0.39559,
+          1.19871
+        ]
+      ]
+    },
+    "Pivot_Wheel_RL": {
+      "id": 46,
+      "source": "Pivot_Wheel_RL",
+      "parent": "Pivot_Knuckle_RL",
+      "pivot": [
+        -0.785,
+        0.335,
+        1.3
+      ]
+    },
+    "BrakeDisc_RL": {
+      "id": 43,
+      "source": "CF_J01_BrakeDisc_RL",
+      "parent": "Pivot_Wheel_RL",
+      "pivot": [
+        -0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        31,
+        1
+      ],
+      "box": [
+        [
+          -0.833,
+          0.179,
+          1.144
+        ],
+        [
+          -0.787,
+          0.491,
+          1.456
+        ]
+      ]
+    },
+    "Tire_RL": {
+      "id": 44,
+      "source": "CF_J01_Tire_RL",
+      "parent": "Pivot_Wheel_RL",
+      "pivot": [
+        -0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        32,
+        33
+      ],
+      "box": [
+        [
+          -0.911,
+          -0.001,
+          0.964
+        ],
+        [
+          -0.659,
+          0.671,
+          1.636
+        ]
+      ]
+    },
+    "Wheel_RL": {
+      "id": 45,
+      "source": "CF_J01_Wheel_RL",
+      "parent": "Pivot_Wheel_RL",
+      "pivot": [
+        -0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        34,
+        35,
+        1
+      ],
+      "box": [
+        [
+          -0.906,
+          0.09,
+          1.055
+        ],
+        [
+          -0.666,
+          0.58,
+          1.545
+        ]
+      ]
+    },
+    "Pivot_Knuckle_RR": {
+      "id": 53,
+      "source": "Pivot_Knuckle_RR",
+      "parent": "Root",
+      "pivot": [
+        0.785,
+        0.335,
+        1.3
+      ]
+    },
+    "BrakeCaliper_RR": {
+      "id": 48,
+      "source": "CF_J01_BrakeCaliper_RR",
+      "parent": "Pivot_Knuckle_RR",
+      "pivot": [
+        0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        30
+      ],
+      "box": [
+        [
+          0.753,
+          0.27441,
+          1.12903
+        ],
+        [
+          0.846,
+          0.39559,
+          1.19871
+        ]
+      ]
+    },
+    "Pivot_Wheel_RR": {
+      "id": 52,
+      "source": "Pivot_Wheel_RR",
+      "parent": "Pivot_Knuckle_RR",
+      "pivot": [
+        0.785,
+        0.335,
+        1.3
+      ]
+    },
+    "BrakeDisc_RR": {
+      "id": 49,
+      "source": "CF_J01_BrakeDisc_RR",
+      "parent": "Pivot_Wheel_RR",
+      "pivot": [
+        0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        31,
+        1
+      ],
+      "box": [
+        [
+          0.787,
+          0.179,
+          1.144
+        ],
+        [
+          0.833,
+          0.491,
+          1.456
+        ]
+      ]
+    },
+    "Tire_RR": {
+      "id": 50,
+      "source": "CF_J01_Tire_RR",
+      "parent": "Pivot_Wheel_RR",
+      "pivot": [
+        0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        32,
+        33
+      ],
+      "box": [
+        [
+          0.659,
+          -0.001,
+          0.964
+        ],
+        [
+          0.911,
+          0.671,
+          1.636
+        ]
+      ]
+    },
+    "Wheel_RR": {
+      "id": 51,
+      "source": "CF_J01_Wheel_RR",
+      "parent": "Pivot_Wheel_RR",
+      "pivot": [
+        0.785,
+        0.335,
+        1.3
+      ],
+      "materials": [
+        34,
+        35,
+        1
+      ],
+      "box": [
+        [
+          0.666,
+          0.09,
+          1.055
+        ],
+        [
+          0.906,
+          0.58,
+          1.545
+        ]
+      ]
+    }
+  },
+  "materials": [
+    "M_Paint_Silver",
+    "M_Shadow_Gap",
+    "M_Black_TrimSatin",
+    "M_Black_Plastic",
+    "M_Glass_OEM",
+    "M_Glass_Frit",
+    "M_Mirror_Glass",
+    "M_Exhaust_Chrome",
+    "M_Optic_Chrome",
+    "M_Glass_LensClear",
+    "M_Emit_Headlight",
+    "M_Rubber_Seal",
+    "M_Optic_BlackHousing",
+    "M_Optic_ProjectorGlass",
+    "M_Optic_ClearFluted",
+    "M_Emit_DRL",
+    "M_Optic_AmberReflector",
+    "M_Emit_Amber",
+    "M_Interior_Dash",
+    "M_Interior_Gauges",
+    "M_Interior_Aluminum",
+    "M_Interior_Leather",
+    "M_Interior_SeatFabric",
+    "M_Emit_TailRed",
+    "M_Neutral_Plate",
+    "M_Rear_Reflector",
+    "M_Optic_RedReflector",
+    "M_Glass_LensTailClear",
+    "M_Glass_LensRed",
+    "M_Emit_Reverse",
+    "M_Brake_Caliper",
+    "M_Brake_Rotor",
+    "M_Tire_Sidewall",
+    "M_Tire_Tread",
+    "M_Wheel_ForgedSilver",
+    "M_Lug_Metal"
+  ],
+  "aliases": {}
+}

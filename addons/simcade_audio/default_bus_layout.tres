@@ -1,0 +1,88 @@
+[gd_resource type="AudioBusLayout" format=3]
+
+[sub_resource type="AudioEffectSpectrumAnalyzer" id="fx_spec"]
+resource_name = "SpectrumAnalyzer"
+buffer_length = 0.12
+fft_size = 2
+
+[sub_resource type="AudioEffectHardLimiter" id="fx_lim"]
+resource_name = "SafetyLimiter"
+ceiling_db = -0.6
+
+[sub_resource type="AudioEffectLowPassFilter" id="eng_lpf"]
+resource_name = "EngineLPF"
+cutoff_hz = 20500.0
+resonance = 0.5
+
+[sub_resource type="AudioEffectHighPassFilter" id="eng_hpf"]
+resource_name = "EngineHPF"
+cutoff_hz = 20.0
+resonance = 0.5
+
+[sub_resource type="AudioEffectDistortion" id="eng_dist"]
+resource_name = "EngineDistortion"
+mode = 3
+drive = 0.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="exh_lpf"]
+resource_name = "ExhaustLPF"
+cutoff_hz = 20500.0
+resonance = 0.5
+
+[sub_resource type="AudioEffectHighPassFilter" id="exh_hpf"]
+resource_name = "ExhaustHPF"
+cutoff_hz = 20.0
+resonance = 0.5
+
+[sub_resource type="AudioEffectDistortion" id="exh_dist"]
+resource_name = "ExhaustDistortion"
+mode = 3
+drive = 0.0
+
+[sub_resource type="AudioEffectEQ6" id="exh_eq"]
+resource_name = "ExhaustToneEQ"
+
+[resource]
+bus/0/volume_db = -4.0
+bus/0/effect/0/effect = SubResource("fx_spec")
+bus/0/effect/0/enabled = true
+bus/0/effect/1/effect = SubResource("fx_lim")
+bus/0/effect/1/enabled = true
+bus/1/name = &"VnsEngine"
+bus/1/solo = false
+bus/1/mute = false
+bus/1/bypass_fx = false
+bus/1/volume_db = 0.0
+bus/1/send = &"Master"
+bus/1/effect/0/effect = SubResource("eng_lpf")
+bus/1/effect/0/enabled = true
+bus/1/effect/1/effect = SubResource("eng_hpf")
+bus/1/effect/1/enabled = false
+bus/1/effect/2/effect = SubResource("eng_dist")
+bus/1/effect/2/enabled = true
+bus/2/name = &"VnsExhaust"
+bus/2/solo = false
+bus/2/mute = false
+bus/2/bypass_fx = false
+bus/2/volume_db = 0.0
+bus/2/send = &"Master"
+bus/2/effect/0/effect = SubResource("exh_lpf")
+bus/2/effect/0/enabled = true
+bus/2/effect/1/effect = SubResource("exh_hpf")
+bus/2/effect/1/enabled = false
+bus/2/effect/2/effect = SubResource("exh_dist")
+bus/2/effect/2/enabled = true
+bus/2/effect/3/effect = SubResource("exh_eq")
+bus/2/effect/3/enabled = false
+bus/3/name = &"VnsEvents"
+bus/3/solo = false
+bus/3/mute = false
+bus/3/bypass_fx = false
+bus/3/volume_db = 0.0
+bus/3/send = &"Master"
+bus/4/name = &"RawAudition"
+bus/4/solo = false
+bus/4/mute = false
+bus/4/bypass_fx = false
+bus/4/volume_db = 0.0
+bus/4/send = &"Master"

@@ -1,0 +1,15 @@
+{
+  "schema_version": "destructionlab_motor_audio_v1",
+  "provider": "car.gd",
+  "method": "get_motor_audio_telemetry",
+  "sampling": "Pull a fresh Dictionary from each enabled vehicle on the main thread after a physics tick. Empty for labs before 05.",
+  "fields": {
+    "EngineHealth": {"type":"float","range":[0,1],"healthy":1},
+    "CoolingHealth": {"type":"float","range":[0,1],"healthy":1,"meaning":"radiator x circuit x remaining coolant"},
+    "TransmissionHealth": {"type":"float","range":[0,1],"healthy":1},
+    "EngineTemperature": {"type":"float","unit":"degC","range":[82,138],"nominal":87},
+    "MisfireIntensity": {"type":"float","range":[0,1],"meaning":"current fractional torque cut, zero between pulses and when stalled"},
+    "EngineStalled": {"type":"bool","healthy":false,"meaning":"combustion off, vehicle may coast"},
+    "DrivetrainEfficiency": {"type":"float","range":[0,1],"healthy":1,"meaning":"steady gearbox and differential transfer before per-side losses or temporary shift cut"}
+  }
+}

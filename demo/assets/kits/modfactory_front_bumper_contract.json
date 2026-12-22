@@ -1,0 +1,141 @@
+{
+  "schema_version": "simcade_part_contract_v1",
+  "parts": [
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_14_FrontBumper_MOD05",
+      "vehicle_code": "CF_14",
+      "slot_id": "FrontBumper",
+      "mount_parent": "CF_14_Root",
+      "replaces_stock_node": "CF_14_FrontBumper",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "oem_lock_self_contained": true,
+      "single_active_assembly_enforced": true,
+      "preserved_bumper_owned_subparts": [],
+      "fixed_body_nodes_separate": [
+        "CF_14_Fender_FL",
+        "CF_14_Fender_FR",
+        "CF_14_Headlight_L",
+        "CF_14_Headlight_R",
+        "CF_14_Hood"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        2.17,
+        0.405
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.405,
+        -2.17
+      ],
+      "style_id": "Design05_AngularAggressiveStreet",
+      "layout_family": "design05_street",
+      "local_bbox_min_blender_m": [
+        -0.9604,
+        -0.4451,
+        -0.309
+      ],
+      "local_bbox_max_blender_m": [
+        0.9604,
+        0.2398,
+        0.1878
+      ],
+      "triangles": 13849
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_05_FrontBumper_MOD05",
+      "vehicle_code": "CF_05",
+      "slot_id": "FrontBumper",
+      "mount_parent": "CF_05_Root",
+      "replaces_stock_node": "CF_05_FrontBumper",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "oem_lock_self_contained": true,
+      "single_active_assembly_enforced": true,
+      "preserved_bumper_owned_subparts": [
+        "CF_05_Grille_FrontUpper"
+      ],
+      "fixed_body_nodes_separate": [
+        "CF_05_Fender_FL",
+        "CF_05_Fender_FR",
+        "CF_05_Headlight_L",
+        "CF_05_Headlight_R",
+        "CF_05_Hood"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        1.9,
+        0.41
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.41,
+        -1.9
+      ],
+      "style_id": "Design05_AngularAggressiveStreet",
+      "layout_family": "design05_street",
+      "local_bbox_min_blender_m": [
+        -0.8632,
+        -0.2768,
+        -0.279
+      ],
+      "local_bbox_max_blender_m": [
+        0.8632,
+        0.3472,
+        0.3466
+      ],
+      "triangles": 17244
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_08_FrontBumper_MOD05",
+      "vehicle_code": "CF_08",
+      "slot_id": "FrontBumper",
+      "mount_parent": "CF_08_Root",
+      "replaces_stock_node": "CF_08_FrontBumper",
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "oem_lock_self_contained": true,
+      "single_active_assembly_enforced": true,
+      "preserved_bumper_owned_subparts": [
+        "CF_08_Grille_FrontCenter"
+      ],
+      "fixed_body_nodes_separate": [
+        "CF_08_Fender_FL",
+        "CF_08_Fender_FR",
+        "CF_08_Headlight_L",
+        "CF_08_Headlight_R",
+        "CF_08_Hood"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        2.04,
+        0.39
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.39,
+        -2.04
+      ],
+      "style_id": "Design05_AngularAggressiveStreet",
+      "layout_family": "design05_street",
+      "local_bbox_min_blender_m": [
+        -0.8559,
+        -0.4543,
+        -0.276
+      ],
+      "local_bbox_max_blender_m": [
+        0.8559,
+        0.2355,
+        0.2234
+      ],
+      "triangles": 16558
+    }
+  ]
+}

@@ -1,62 +1,74 @@
-# Installation & Setup Guide
+# Installation & Modular Setup
 
-## Verified Godot Versions
-
-SimcadeDrive **v2.0.0** is verified on:
-
-- **Godot 4.8-stable** (`4.8.stable.official`) — Forward+ and headless 120 Hz physics test suite
-- **Godot 4.7.2-stable** (`4.7.2.stable.official`) — Forward+ and headless 120 Hz physics test suite
-
-The core physics addon (`addons/simcade_drive/`) has **zero renderer dependencies** and works identically across Forward+, Mobile, and Compatibility renderers. The included Proving Ground demo uses Forward+ on desktop (with Compatibility fallback on mobile).
+You can use **SimcadeDrive Complete Vehicle Framework** in two ways:
+1. **Standalone Core Physics** (`addons/simcade_drive/` only — ~120 KiB, zero dependencies)
+2. **Modular Full Framework** (any combination of the 6 addons under `addons/`)
 
 ---
 
-## Option A: Install from Downloadable Addon Package
+## Requirements
 
-1. Download `simcadedrive-2.0.0-addon.zip` from the GitHub Releases page (or install from the Godot Asset Store).
-2. Extract it into your Godot project root so that `addons/simcade_drive/plugin.cfg` exists.
-3. Open your project in Godot 4.7+.
-
-## Option B: Install from Source Repository
-
-1. Clone or download `https://github.com/YepsiQ/godot-simcade-drive`.
-2. Copy the `addons/simcade_drive/` directory into your project's `addons/` folder, keeping all subfolders intact.
+- **Godot Engine:**
+  - **Godot 4.8+** recommended for the complete 6-module framework (includes the `volume48` `Texture3DRD` fix for `simcade_destruction`).
+  - **Godot 4.7.2+** supported for standalone `addons/simcade_drive/`, `addons/simcade_audio/`, `addons/simcade_mods/`, and `addons/simcade_materials/standalone/`.
+- **Physics Engine:** **Jolt Physics 3D** (`physics/3d/physics_engine = "Jolt Physics"`).
+- **Physics Tick Rate:** `120 Hz` (`physics/common/physics_ticks_per_second = 120`) + Physics Interpolation enabled (`physics/common/physics_interpolation = true`).
+- **Renderer:** **Forward+ (Vulkan)** required when using `addons/simcade_destruction/` or `addons/simcade_dirt/` (Vulkan compute shaders & `RenderingDevice` textures).
 
 ---
 
-## Required Project Settings
+## Option A: Install Standalone Physics Only (`addons/simcade_drive/`)
 
-SimcadeDrive requires **Jolt Physics 3D**, **120 Hz physics ticks**, and **Physics Interpolation** for rock-solid tire stability and stutter-free camera motion:
-
-1. Open **Project -> Project Settings -> Plugins** and enable **SimcadeDrive**.
-2. Open **Project -> Project Settings** (enable **Advanced Settings**):
-   - `physics/3d/physics_engine` = `"Jolt Physics"`
-   - `physics/common/physics_ticks_per_second` = `120`
-   - `physics/common/physics_interpolation` = `true`
-   - `physics/common/physics_jitter_fix` = `0.0`
-   - `physics/jolt_physics_3d/simulation/use_enhanced_internal_edge_removal` = `true`
-   - `physics/jolt_physics_3d/queries/use_enhanced_internal_edge_removal` = `true`
-   - `physics/jolt_physics_3d/motion_queries/use_enhanced_internal_edge_removal` = `true`
-   - `physics/jolt_physics_3d/simulation/velocity_steps` = `10`
-   - `physics/jolt_physics_3d/simulation/position_steps` = `4`
-3. Restart the editor if prompted after changing the physics engine.
-4. Run **Project -> Tools -> Check SimcadeDrive Setup** to confirm all required and recommended settings are active.
-
-> **Note:** The editor plugin is only needed for the read-only setup checker. All runtime addon scripts use relative preloads and operate independently even if the editor plugin is disabled.
+1. Copy `addons/simcade_drive/` into your project's `res://addons/simcade_drive/` folder.
+2. In **Project → Project Settings → General**:
+   - **Physics → 3D → Physics Engine:** `Jolt Physics`
+   - **Physics → Common → Physics Ticks per Second:** `120`
+   - **Physics → Common → Physics Interpolation:** `On`
+3. In **Project → Project Settings → Plugins**, enable **SimcadeDrive** *(optional — all scripts load directly via `class_name` or `preload`)*.
+4. Spawn a `SimcadeBody` at `y = profile.front_wheel_radius_m` above a `StaticBody3D` road on **collision layer 1**. See [`examples/minimal_vehicle.gd`](../examples/minimal_vehicle.gd).
 
 ---
 
-## Collision Layer Convention
+## Option B: Install the Complete 6-Module Framework
 
-- **Layer 1:** Static drivable ground, tracks, ramps, and walls (queried by suspension probes and `CollisionGuard`).
-- **Layer 2:** Vehicles (`SimcadeBody`) and dynamic movable props (`RigidBody3D`). Vehicles automatically set `collision_layer = 2` and `collision_mask = 3` (collides with layers 1 and 2).
-- **Layer 5 (mask bit `16`, optional):** Camera obstacle geometry if you enable `SimcadeChaseCamera.obstacle_mask`.
+1. Copy the addons you need into `res://addons/`:
+   - `addons/simcade_drive/` — Core 120 Hz Jolt physics *(required base)*
+   - `addons/simcade_audio/` — MIT VNS engine & exhaust audio *(optional, standalone)*
+   - `addons/simcade_mods/` — Exclusive body-kit slot controllers *(optional, standalone)*
+   - `addons/simcade_materials/` — Automotive clearcoat paint, glass, carbon, rain film *(optional)*
+   - `addons/simcade_dirt/` — Real GPU deformable mud/dirt terrain, ruts, spray & dynamic mud coat *(requires `simcade_drive`)*
+   - `addons/simcade_destruction/` — GPU 3D dent field, panel detachment, glass fracture, mechanical damage & CC0 crash audio *(requires `simcade_drive`, `simcade_mods`, `simcade_materials`, `simcade_dirt`)*
+2. Configure **Project Settings**:
+   - **Physics → 3D → Physics Engine:** `Jolt Physics`
+   - **Physics → Common → Physics Ticks per Second:** `120`
+   - **Physics → Common → Physics Interpolation:** `On`
+   - **Audio → Buses → Default Bus Layout:** `res://addons/simcade_audio/default_bus_layout.tres` *(required if using `simcade_audio`)*
+   - **Renderer:** `Forward+`
+3. Check the complete reference wiring in [`demo/framework_vehicle.gd`](../demo/framework_vehicle.gd) and [`demo/proving_ground_world.gd`](../demo/proving_ground_world.gd).
 
 ---
 
-## Known Limitations
+## Collision Layers Convention
 
-- **Four-Wheel Layout:** `SimcadeBody` is built specifically for 4-wheel passenger/motorsport vehicles (FL, FR, RL, RR). Motorcycles, trailers, and 6+ wheel vehicles are out of scope for v2.0.
-- **No Built-in Audio or Particle Assets:** The core package intentionally ships without bundled engine audio banks or VFX shaders to stay lightweight, zero-dependency, and strictly MIT-licensed. Live telemetry (`rpm`, `sync_rpm`, `engine_load`, `gear`, per-wheel `slip_angle`, `slip_ratio`, `load_n`, `surface_name`) is exposed so you can drive any audio or VFX system.
-- **Gamepad Testing Scope:** Gamepad axis/button mapping, deadzones, analog curves, and device auto-switching are verified via automated `InputEventJoypadMotion` / `InputEventJoypadButton` tests in Godot 4.7.2 and 4.8-stable; physical controller ergonomics across every OS/driver model should still be spot-checked for your target platform.
-- **Seam-Free Meshes:** Jolt's enhanced internal edge removal operates on shared vertices within the same `StaticBody3D`. Avoid abutting separate floor `StaticBody3D` boxes without welded seams at high speed.
+| Layer | Bit | Used By |
+|---|---|---|
+| Layer 1 | `1` | Static drivable roads, ground catch floors, static walls |
+| Layer 2 | `2` | Vehicle `SimcadeBody` / `ImpactBody` hulls |
+| Layer 3 | `4` | Detached non-blocking lightweight debris (ignored by car hulls) |
+| Layer 4 | `8` | Breakable environment props (`BreakableObject` street furniture) |
+| Layer 5 | `16` | Camera obstacle sweep & physical debris/road ground contacts |
+
+---
+
+## Running the Built-In Automated Tests
+
+```bash
+# Headless 120 Hz core physics validation (4 test suites)
+godot --headless --path . --script res://tests/test_core_physics.gd
+godot --headless --path . --script res://tests/test_drivetrain_and_drift.gd
+godot --headless --path . --script res://tests/test_collision_and_rollover.gd
+godot --headless --path . --script res://tests/test_surfaces_input_compat.gd
+
+# Full 6-module Vulkan Forward+ integration check
+godot --path . --resolution 1280x720 -- --verify
+```

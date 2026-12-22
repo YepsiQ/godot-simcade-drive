@@ -1,0 +1,457 @@
+{
+  "schema_version": "simcade_part_contract_v1",
+  "parts": [
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_05_RearBumper_REAR_SS",
+      "vehicle_code": "CF_05",
+      "slot_id": "RearBumper",
+      "mount_parent": "CF_05_Root",
+      "replaces_stock_node": "CF_05_RearBumper",
+      "replaces_stock_child_nodes": [],
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "oem_lock_self_contained": true,
+      "single_active_assembly_enforced": true,
+      "preserved_lower_reflectors": false,
+      "chassis_exhaust_nodes_separate": [
+        "CF_05_Exhaust_R"
+      ],
+      "fixed_body_nodes_separate": [
+        "CF_05_Exhaust_R",
+        "CF_05_Taillight_L",
+        "CF_05_Taillight_R",
+        "CF_05_TrunkLid"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        -1.92,
+        0.41
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.41,
+        1.92
+      ],
+      "style_id": "Rear_StreetSport",
+      "layout_family": "rear_street_sport",
+      "exhaust_socket_contract_version": "simcade_exhaust_socket_v1",
+      "exhaust_sockets": [
+        {
+          "socket_id": "Exhaust_L",
+          "side": "L",
+          "mount_owner": "VehicleChassis",
+          "chassis_parent": "CF_05_Root",
+          "stock_populated": false,
+          "stock_exhaust_node": null,
+          "center_vehicle_root_blender_m": [
+            -0.46,
+            -2.149,
+            0.219
+          ],
+          "center_vehicle_root_godot_m": [
+            -0.46,
+            0.219,
+            2.149
+          ],
+          "center_bumper_local_blender_m": [
+            -0.46,
+            -0.229,
+            -0.191
+          ],
+          "center_bumper_local_godot_m": [
+            -0.46,
+            -0.191,
+            0.229
+          ],
+          "exit_normal_blender": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "exit_normal_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "opening_width_mm": 175.0,
+          "opening_height_mm": 104.0,
+          "clearance_margin_mm": 14.0,
+          "max_tip_diameter_mm": 88.0,
+          "supported_tip_layouts": [
+            "single_round",
+            "single_oval",
+            "dual_round"
+          ],
+          "cutout_owner": "CF_05_RearBumper_REAR_SS",
+          "cutout_style": "Rear_StreetSport"
+        },
+        {
+          "socket_id": "Exhaust_R",
+          "side": "R",
+          "mount_owner": "VehicleChassis",
+          "chassis_parent": "CF_05_Root",
+          "stock_populated": true,
+          "stock_exhaust_node": "CF_05_Exhaust_R",
+          "center_vehicle_root_blender_m": [
+            0.46,
+            -2.149,
+            0.219
+          ],
+          "center_vehicle_root_godot_m": [
+            0.46,
+            0.219,
+            2.149
+          ],
+          "center_bumper_local_blender_m": [
+            0.46,
+            -0.229,
+            -0.191
+          ],
+          "center_bumper_local_godot_m": [
+            0.46,
+            -0.191,
+            0.229
+          ],
+          "exit_normal_blender": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "exit_normal_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "opening_width_mm": 175.0,
+          "opening_height_mm": 104.0,
+          "clearance_margin_mm": 14.0,
+          "max_tip_diameter_mm": 88.0,
+          "supported_tip_layouts": [
+            "single_round",
+            "single_oval",
+            "dual_round"
+          ],
+          "cutout_owner": "CF_05_RearBumper_REAR_SS",
+          "cutout_style": "Rear_StreetSport"
+        }
+      ],
+      "local_bbox_min_blender_m": [
+        -0.8698,
+        -0.2821,
+        -0.268
+      ],
+      "local_bbox_max_blender_m": [
+        0.8698,
+        0.3274,
+        0.2225
+      ],
+      "triangles": 14042
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_08_RearBumper_REAR_SS",
+      "vehicle_code": "CF_08",
+      "slot_id": "RearBumper",
+      "mount_parent": "CF_08_Root",
+      "replaces_stock_node": "CF_08_RearBumper",
+      "replaces_stock_child_nodes": [
+        "CF_08_Diffuser"
+      ],
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "oem_lock_self_contained": true,
+      "single_active_assembly_enforced": true,
+      "preserved_lower_reflectors": false,
+      "chassis_exhaust_nodes_separate": [
+        "CF_08_Exhaust_L"
+      ],
+      "fixed_body_nodes_separate": [
+        "CF_08_Exhaust_L",
+        "CF_08_Taillight_L",
+        "CF_08_Taillight_R",
+        "CF_08_TrunkLid"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        -2.1,
+        0.44
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.44,
+        2.1
+      ],
+      "style_id": "Rear_StreetSport",
+      "layout_family": "rear_street_sport",
+      "exhaust_socket_contract_version": "simcade_exhaust_socket_v1",
+      "exhaust_sockets": [
+        {
+          "socket_id": "Exhaust_L",
+          "side": "L",
+          "mount_owner": "VehicleChassis",
+          "chassis_parent": "CF_08_Root",
+          "stock_populated": true,
+          "stock_exhaust_node": "CF_08_Exhaust_L",
+          "center_vehicle_root_blender_m": [
+            -0.465,
+            -2.2445,
+            0.219
+          ],
+          "center_vehicle_root_godot_m": [
+            -0.465,
+            0.219,
+            2.2445
+          ],
+          "center_bumper_local_blender_m": [
+            -0.465,
+            -0.1445,
+            -0.221
+          ],
+          "center_bumper_local_godot_m": [
+            -0.465,
+            -0.221,
+            0.1445
+          ],
+          "exit_normal_blender": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "exit_normal_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "opening_width_mm": 175.0,
+          "opening_height_mm": 126.0,
+          "clearance_margin_mm": 14.0,
+          "max_tip_diameter_mm": 110.0,
+          "supported_tip_layouts": [
+            "single_round",
+            "single_oval",
+            "dual_round"
+          ],
+          "cutout_owner": "CF_08_RearBumper_REAR_SS",
+          "cutout_style": "Rear_StreetSport"
+        },
+        {
+          "socket_id": "Exhaust_R",
+          "side": "R",
+          "mount_owner": "VehicleChassis",
+          "chassis_parent": "CF_08_Root",
+          "stock_populated": false,
+          "stock_exhaust_node": null,
+          "center_vehicle_root_blender_m": [
+            0.465,
+            -2.2445,
+            0.219
+          ],
+          "center_vehicle_root_godot_m": [
+            0.465,
+            0.219,
+            2.2445
+          ],
+          "center_bumper_local_blender_m": [
+            0.465,
+            -0.1445,
+            -0.221
+          ],
+          "center_bumper_local_godot_m": [
+            0.465,
+            -0.221,
+            0.1445
+          ],
+          "exit_normal_blender": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "exit_normal_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "opening_width_mm": 175.0,
+          "opening_height_mm": 126.0,
+          "clearance_margin_mm": 14.0,
+          "max_tip_diameter_mm": 110.0,
+          "supported_tip_layouts": [
+            "single_round",
+            "single_oval",
+            "dual_round"
+          ],
+          "cutout_owner": "CF_08_RearBumper_REAR_SS",
+          "cutout_style": "Rear_StreetSport"
+        }
+      ],
+      "local_bbox_min_blender_m": [
+        -0.8644,
+        -0.2331,
+        -0.315
+      ],
+      "local_bbox_max_blender_m": [
+        0.8644,
+        0.5292,
+        0.2704
+      ],
+      "triangles": 15282
+    },
+    {
+      "schema_version": "simcade_part_contract_v1",
+      "part_id": "CF_14_RearBumper_REAR_SS",
+      "vehicle_code": "CF_14",
+      "slot_id": "RearBumper",
+      "mount_parent": "CF_14_Root",
+      "replaces_stock_node": "CF_14_RearBumper",
+      "replaces_stock_child_nodes": [
+        "CF_14_Diffuser"
+      ],
+      "exclusive_slot_policy": "remove_replaced_from_scene_tree",
+      "detachable": true,
+      "deformable_skin": true,
+      "oem_lock_self_contained": true,
+      "single_active_assembly_enforced": true,
+      "preserved_lower_reflectors": true,
+      "chassis_exhaust_nodes_separate": [
+        "CF_14_Exhaust_L",
+        "CF_14_Exhaust_R"
+      ],
+      "fixed_body_nodes_separate": [
+        "CF_14_Exhaust_L",
+        "CF_14_Exhaust_R",
+        "CF_14_Taillight_L",
+        "CF_14_Taillight_R",
+        "CF_14_TrunkLid"
+      ],
+      "local_pivot_blender_m": [
+        0.0,
+        -2.225,
+        0.45
+      ],
+      "local_pivot_godot_m": [
+        0.0,
+        0.45,
+        2.225
+      ],
+      "style_id": "Rear_StreetSport",
+      "layout_family": "rear_street_sport",
+      "exhaust_socket_contract_version": "simcade_exhaust_socket_v1",
+      "exhaust_sockets": [
+        {
+          "socket_id": "Exhaust_L",
+          "side": "L",
+          "mount_owner": "VehicleChassis",
+          "chassis_parent": "CF_14_Root",
+          "stock_populated": true,
+          "stock_exhaust_node": "CF_14_Exhaust_L",
+          "center_vehicle_root_blender_m": [
+            -0.654,
+            -2.302,
+            0.231
+          ],
+          "center_vehicle_root_godot_m": [
+            -0.654,
+            0.231,
+            2.302
+          ],
+          "center_bumper_local_blender_m": [
+            -0.654,
+            -0.077,
+            -0.219
+          ],
+          "center_bumper_local_godot_m": [
+            -0.654,
+            -0.219,
+            0.077
+          ],
+          "exit_normal_blender": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "exit_normal_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "opening_width_mm": 284.0,
+          "opening_height_mm": 140.0,
+          "clearance_margin_mm": 14.0,
+          "max_tip_diameter_mm": 124.0,
+          "supported_tip_layouts": [
+            "single_round",
+            "single_oval",
+            "dual_round",
+            "quad_pair_round"
+          ],
+          "cutout_owner": "CF_14_RearBumper_REAR_SS",
+          "cutout_style": "Rear_StreetSport"
+        },
+        {
+          "socket_id": "Exhaust_R",
+          "side": "R",
+          "mount_owner": "VehicleChassis",
+          "chassis_parent": "CF_14_Root",
+          "stock_populated": true,
+          "stock_exhaust_node": "CF_14_Exhaust_R",
+          "center_vehicle_root_blender_m": [
+            0.654,
+            -2.302,
+            0.231
+          ],
+          "center_vehicle_root_godot_m": [
+            0.654,
+            0.231,
+            2.302
+          ],
+          "center_bumper_local_blender_m": [
+            0.654,
+            -0.077,
+            -0.219
+          ],
+          "center_bumper_local_godot_m": [
+            0.654,
+            -0.219,
+            0.077
+          ],
+          "exit_normal_blender": [
+            0.0,
+            -1.0,
+            0.0
+          ],
+          "exit_normal_godot": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "opening_width_mm": 284.0,
+          "opening_height_mm": 140.0,
+          "clearance_margin_mm": 14.0,
+          "max_tip_diameter_mm": 124.0,
+          "supported_tip_layouts": [
+            "single_round",
+            "single_oval",
+            "dual_round",
+            "quad_pair_round"
+          ],
+          "cutout_owner": "CF_14_RearBumper_REAR_SS",
+          "cutout_style": "Rear_StreetSport"
+        }
+      ],
+      "local_bbox_min_blender_m": [
+        -0.9872,
+        -0.1893,
+        -0.343
+      ],
+      "local_bbox_max_blender_m": [
+        0.9872,
+        0.6204,
+        0.3255
+      ],
+      "triangles": 15478
+    }
+  ]
+}

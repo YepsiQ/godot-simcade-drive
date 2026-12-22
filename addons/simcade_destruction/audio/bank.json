@@ -1,0 +1,463 @@
+{
+  "schema": "dl06_cc0_v1",
+  "sources": {
+    "451665": {
+      "id": "451665",
+      "author": "kyles",
+      "title": "school bus truck destroy crush smash window break metal bend wreck crunch with forklift yes a forklift because why not.flac",
+      "source": "https://freesound.org/people/kyles/sounds/451665/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/451/451665_612689-hq.ogg",
+      "sha256": "edcb77663f1f84428e9a066fa1ce8cd3d5e790282a4463a41ec12c1abf8168c1",
+      "rate": 48000
+    },
+    "346299": {
+      "id": "346299",
+      "author": "PauliusI",
+      "title": "Car Crash_EXT.wav",
+      "source": "https://freesound.org/people/PauliusI/sounds/346299/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/346/346299_3038712-hq.ogg",
+      "sha256": "6801e720dc729390e96accdc10d38b358b4d69be09055181ff0b09ac47c1b949",
+      "rate": 48000
+    },
+    "346300": {
+      "id": "346300",
+      "author": "PauliusI",
+      "title": "Car Crash_INT.wav",
+      "source": "https://freesound.org/people/PauliusI/sounds/346300/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/346/346300_3038712-hq.ogg",
+      "sha256": "dd2609140d748e3f15230482b0684e114072cfbe2f709468413b31d93e2176b8",
+      "rate": 48000
+    },
+    "869580": {
+      "id": "869580",
+      "author": "timtimmerson58",
+      "title": "Plastic break",
+      "source": "https://freesound.org/people/timtimmerson58/sounds/869580/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/869/869580_19115375-hq.ogg",
+      "sha256": "11a3ec22c2d51dd93ca82688c73f0fe3ca09fbeb66299cc59657e08aac551959",
+      "rate": 48000
+    },
+    "504585": {
+      "id": "504585",
+      "author": "knoptop",
+      "title": "Small Plastic Break Sounds SFX.wav",
+      "source": "https://freesound.org/people/knoptop/sounds/504585/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/504/504585_1035118-hq.ogg",
+      "sha256": "01440e44f8284bc55bf1cf71ca847df01f0577a5cf60785486896326dea1e1fd",
+      "rate": 48000
+    },
+    "669657": {
+      "id": "669657",
+      "author": "not_yr",
+      "title": "Breaking plastic",
+      "source": "https://freesound.org/people/not_yr/sounds/669657/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/669/669657_8154780-hq.ogg",
+      "sha256": "37759e43a4a0f5d74440075570dbbd0220e528bf9f123f69df4a6499a24af8c5",
+      "rate": 48000
+    },
+    "389804": {
+      "id": "389804",
+      "author": "krnash",
+      "title": "Shattering Glass.wav",
+      "source": "https://freesound.org/people/krnash/sounds/389804/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/389/389804_6136319-hq.ogg",
+      "sha256": "c7f839ab04658e8a77f7a7ea15c6d3732903a989dcff56529cb12309fd16e5d2",
+      "rate": 48000
+    },
+    "655875": {
+      "id": "655875",
+      "author": "KALeigh0218",
+      "title": "Glass Shattering.wav",
+      "source": "https://freesound.org/people/KALeigh0218/sounds/655875/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/655/655875_13723562-hq.ogg",
+      "sha256": "46bed4742b9e4c75654e889d9403b750c235f5b2e30e29c10184817bf6002f96",
+      "rate": 44100
+    },
+    "624150": {
+      "id": "624150",
+      "author": "markdalderup",
+      "title": "snapped wood",
+      "source": "https://freesound.org/people/markdalderup/sounds/624150/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/624/624150_4447831-hq.ogg",
+      "sha256": "b10e868be2a5a981ded1bfb9f373c11a67efd501406b5c6977d251c6623434cd",
+      "rate": 44100
+    },
+    "616858": {
+      "id": "616858",
+      "author": "TRP",
+      "title": "Wood, banging, breaking (2012).wav",
+      "source": "https://freesound.org/people/TRP/sounds/616858/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/616/616858_97550-hq.ogg",
+      "sha256": "cc779ce2ef0a5823547cc7367fc2d16ddc0646fb4fac314bc7a44bb4ec4c8b82",
+      "rate": 48000
+    },
+    "109359": {
+      "id": "109359",
+      "author": "SoundCollectah",
+      "title": "wood breaking.aiff",
+      "source": "https://freesound.org/people/SoundCollectah/sounds/109359/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/109/109359_1868848-hq.ogg",
+      "sha256": "2fe49e0844d7a2120be9439b4789e99c3d94514420cea67aafb8becdf1641817",
+      "rate": 48000
+    },
+    "426850": {
+      "id": "426850",
+      "author": "Bibow",
+      "title": "Steel, hollow pipe on concrete, 8 impacts, 400Hz High-Pass.wav",
+      "source": "https://freesound.org/people/Bibow/sounds/426850/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/426/426850_8363218-hq.ogg",
+      "sha256": "f15b6682e7df5d2333669708af9fc94236edbe73910411fff9115afec4b6d18b",
+      "rate": 96000
+    },
+    "587443": {
+      "id": "587443",
+      "author": "SamsterBirdies",
+      "title": "Scrap metal dropping / crashing",
+      "source": "https://freesound.org/people/SamsterBirdies/sounds/587443/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/587/587443_5487341-hq.ogg",
+      "sha256": "2acb2236d87234d77655e8feef10513a3c32e7dac393519bfa7f40893fbee06c",
+      "rate": 44100
+    },
+    "613466": {
+      "id": "613466",
+      "author": "rifualk",
+      "title": "iron hitting concrete",
+      "source": "https://freesound.org/people/rifualk/sounds/613466/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/613/613466_2968542-hq.ogg",
+      "sha256": "8cc0c771383608f0d3e76e2996ed8bfe9796e847acbd64261d3bf292122e7e4b",
+      "rate": 48000
+    },
+    "683774": {
+      "id": "683774",
+      "author": "Elements-Library",
+      "title": "Hard Impact on Concrete",
+      "source": "https://freesound.org/people/Elements-Library/sounds/683774/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/683/683774_14876768-hq.ogg",
+      "sha256": "590f47cb304931617d57c6675c98d16bc40dcca09fc7c07eb8d2b18e91ff5b0c",
+      "rate": 48000
+    },
+    "452647": {
+      "id": "452647",
+      "author": "kyles",
+      "title": "metal heavy drag concrete oil drum.wav",
+      "source": "https://freesound.org/people/kyles/sounds/452647/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/452/452647_612689-hq.ogg",
+      "sha256": "c15962ca85f852f90bb27ba428329c88dfa73ea681a5e42623d32d8560d582f7",
+      "rate": 48000
+    },
+    "104361": {
+      "id": "104361",
+      "author": "RutgerMuller",
+      "title": "Metal Pipe Scraped on Concrete in Basement.aif",
+      "source": "https://freesound.org/people/RutgerMuller/sounds/104361/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/104/104361_179538-hq.ogg",
+      "sha256": "50108ec6952f5fb0ab1abed1cc63d2c4e63af734bbd5fd1384b143d100d9c30e",
+      "rate": 44100
+    },
+    "262603": {
+      "id": "262603",
+      "author": "EricTuten",
+      "title": "Bike Tire on Cement.wav",
+      "source": "https://freesound.org/people/EricTuten/sounds/262603/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/262/262603_4919567-hq.ogg",
+      "sha256": "636bf6757a8a33ee738c188944d32fe02c826417585e879cee4a77d3cb162fe5",
+      "rate": 48000
+    },
+    "545544": {
+      "id": "545544",
+      "author": "rsellick",
+      "title": "kettlebell on concrete rock stone metal drag impact.wav",
+      "source": "https://freesound.org/people/rsellick/sounds/545544/",
+      "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "audio": "https://cdn.freesound.org/previews/545/545544_6233742-hq.ogg",
+      "sha256": "8e7dbabad872429928ea3cd14fa0c6fa5e3e13aea1bf330a83b60506c08f07c6",
+      "rate": 44100
+    }
+  },
+  "families": {
+    "body": {
+      "title": "Body Shell",
+      "clips": [
+        {
+          "file": "body_01.wav",
+          "id": "451665",
+          "start": 129.262,
+          "end": 130.2
+        },
+        {
+          "file": "body_02.wav",
+          "id": "451665",
+          "start": 1.543,
+          "end": 2.53
+        },
+        {
+          "file": "body_03.wav",
+          "id": "346299",
+          "start": 3.62,
+          "end": 5.04
+        }
+      ]
+    },
+    "crush": {
+      "title": "Metal Crush",
+      "clips": [
+        {
+          "file": "crush_01.wav",
+          "id": "451665",
+          "start": 49.186,
+          "end": 50.72
+        },
+        {
+          "file": "crush_02.wav",
+          "id": "451665",
+          "start": 60.047,
+          "end": 61.3
+        },
+        {
+          "file": "crush_03.wav",
+          "id": "451665",
+          "start": 89.048,
+          "end": 90.31
+        },
+        {
+          "file": "crush_04.wav",
+          "id": "451665",
+          "start": 94.02,
+          "end": 95.23
+        },
+        {
+          "file": "crush_05.wav",
+          "id": "346300",
+          "start": 3.606,
+          "end": 4.97
+        }
+      ]
+    },
+    "plastic": {
+      "title": "Plastic Panel",
+      "clips": [
+        {
+          "file": "plastic_01.wav",
+          "id": "869580",
+          "start": 0,
+          "end": 0.38
+        },
+        {
+          "file": "plastic_02.wav",
+          "id": "504585",
+          "start": 23.944,
+          "end": 24.68
+        },
+        {
+          "file": "plastic_03.wav",
+          "id": "504585",
+          "start": 25.35,
+          "end": 26.13
+        },
+        {
+          "file": "plastic_04.wav",
+          "id": "669657",
+          "start": 15.114,
+          "end": 15.54
+        }
+      ]
+    },
+    "glass": {
+      "title": "Glass Shatter",
+      "clips": [
+        {
+          "file": "glass_01.wav",
+          "id": "389804",
+          "start": 0.285,
+          "end": 1.0
+        },
+        {
+          "file": "glass_02.wav",
+          "id": "655875",
+          "start": 2.181,
+          "end": 3.97
+        },
+        {
+          "file": "glass_03.wav",
+          "id": "655875",
+          "start": 7.796,
+          "end": 9.68
+        }
+      ]
+    },
+    "wood": {
+      "title": "Wood Splinter",
+      "clips": [
+        {
+          "file": "wood_01.wav",
+          "id": "624150",
+          "start": 0.017,
+          "end": 1.57
+        },
+        {
+          "file": "wood_02.wav",
+          "id": "616858",
+          "start": 9.62,
+          "end": 10.65
+        },
+        {
+          "file": "wood_03.wav",
+          "id": "109359",
+          "start": 1.012,
+          "end": 2.01
+        },
+        {
+          "file": "wood_04.wav",
+          "id": "616858",
+          "start": 38.848,
+          "end": 39.89
+        }
+      ]
+    },
+    "rail": {
+      "title": "Guardrail & Pole",
+      "clips": [
+        {
+          "file": "rail_01.wav",
+          "id": "426850",
+          "start": 1.414,
+          "end": 2.86
+        },
+        {
+          "file": "rail_02.wav",
+          "id": "587443",
+          "start": 0.01,
+          "end": 1.42
+        },
+        {
+          "file": "rail_03.wav",
+          "id": "613466",
+          "start": 29.879,
+          "end": 30.72
+        }
+      ]
+    },
+    "stone": {
+      "title": "Concrete & Stone",
+      "clips": [
+        {
+          "file": "stone_01.wav",
+          "id": "683774",
+          "start": 1.15,
+          "end": 1.93
+        },
+        {
+          "file": "stone_02.wav",
+          "id": "683774",
+          "start": 4.75,
+          "end": 5.49
+        },
+        {
+          "file": "stone_03.wav",
+          "id": "683774",
+          "start": 8.135,
+          "end": 8.98
+        },
+        {
+          "file": "stone_04.wav",
+          "id": "683774",
+          "start": 11.35,
+          "end": 12.41
+        }
+      ]
+    },
+    "drop": {
+      "title": "Debris Impact",
+      "clips": [
+        {
+          "file": "drop_01.wav",
+          "id": "587443",
+          "start": 3.272,
+          "end": 4.45
+        },
+        {
+          "file": "drop_02.wav",
+          "id": "587443",
+          "start": 7.965,
+          "end": 9.22
+        },
+        {
+          "file": "drop_03.wav",
+          "id": "504585",
+          "start": 9.05,
+          "end": 9.57
+        },
+        {
+          "file": "drop_04.wav",
+          "id": "587443",
+          "start": 12.472,
+          "end": 13.96
+        }
+      ]
+    },
+    "drag": {
+      "title": "Debris Scrape",
+      "clips": [
+        {
+          "file": "drag_01.wav",
+          "id": "452647",
+          "start": 1.044,
+          "end": 4.988
+        },
+        {
+          "file": "drag_02.wav",
+          "id": "104361",
+          "start": 6.46,
+          "end": 8.88
+        },
+        {
+          "file": "drag_03.wav",
+          "id": "262603",
+          "start": 1.45,
+          "end": 5.9
+        }
+      ]
+    },
+    "rim": {
+      "title": "Wheel & Rim",
+      "clips": [
+        {
+          "file": "rim_01.wav",
+          "id": "545544",
+          "start": 6.7,
+          "end": 7.54
+        },
+        {
+          "file": "rim_02.wav",
+          "id": "545544",
+          "start": 18.668,
+          "end": 19.67
+        },
+        {
+          "file": "rim_03.wav",
+          "id": "426850",
+          "start": 26.06,
+          "end": 27.45
+        }
+      ]
+    }
+  }
+}

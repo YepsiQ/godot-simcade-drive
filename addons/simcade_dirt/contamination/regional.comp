@@ -1,0 +1,274 @@
+#version 450
+
+// 05B: the original four channels store dust, mineral residue, bound moisture
+// and thickness. Free water and mobile sediment have a separate two-channel film.
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 0, rgba16f) uniform image2D coat;
+layout(set = 0, binding = 1) uniform sampler2D patterns;
+layout(set = 0, binding = 2, rg16f) uniform image2D liquid;
+layout(set = 0, binding = 3, std140) uniform MudTuning {
+    vec4 mud; // x: stick_gain, y: large_stain, z: dirt_rate, w: mud_density
+} tune;
+layout(push_constant, std430) uniform Exposure {
+    vec4 jet[4];   // flux, signed tread m/s, lateral throw, powered spin
+    vec4 chassis;  // axle Z (front/rear), chassis m/s (forward/right)
+    vec4 angle;
+    vec4 shape;    // width, height, length, wheel radius
+    vec4 step_data;// dt, sequence, source | layer flags, collection gain
+} car;
+
+vec3 hash3(vec2 p) {
+    vec3 v = fract(p.xyx * vec3(0.1031, 0.1030, 0.0973));
+    v += dot(v, v.yxz + 33.33);
+    return fract((v.xxy + v.yzz) * v.zyx);
+}
+
+float noise_at(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = smoothstep(vec2(0), vec2(1), fract(p));
+    return mix(mix(hash3(i).x, hash3(i + vec2(1,0)).x, f.x),
+               mix(hash3(i + vec2(0,1)).x, hash3(i + 1.0).x, f.x), f.y);
+}
+
+float bell(float x) { return exp(-x*x); }
+
+// XY projected throw, Z impinging flux, W shear. Distances are measured from
+// each axle in metres, with the same wheel order as the tyre compute pass.
+vec4 spray(vec2 p, bool watery) {
+    vec4 result = vec4(0.0);
+    bool flank = p.y < 384.0;
+    bool deck = !flank && p.x >= 1024.0;
+    bool rim = p.y >= 768.0 && !deck;
+    float r = car.shape.w;
+    float h = mod(p.y, 384.0) * car.shape.y / 384.0;
+    float side = p.x < 1024.0 ? -1.0 : 1.0;
+    float z = mod(p.x, 1024.0) / 1024.0;
+    for (int i = 0; i < 4; ++i) {
+        vec4 jet = car.jet[i];
+        if (jet.x <= 0.0) continue;
+        bool front = i < 2;
+        float which = (i % 2 == 0) ? -1.0 : 1.0;
+        float axle = front ? car.chassis.x : car.chassis.y;
+        float speed = abs(jet.y);
+        float fore = jet.y < 0.0 ? -1.0 : 1.0;
+        float skid = clamp(0.80 * jet.z + 0.035 * car.chassis.w, -1.0, 1.0);
+        float shear = max(abs(skid), jet.w);
+        float pace = smoothstep(0.4, 18.0, speed);
+        float pulse = 0.93 + 0.12 * sin(car.angle[i] * 3.0 + float(i)) + 0.12 * jet.w;
+        float lift = 0.92 + 2.19 * pace + 1.62 * jet.w + 0.87 * abs(skid);
+        float rear = 1.48 * fore + 0.32 * jet.y + 0.36 * car.chassis.z;
+        float cross_speed = skid * (2.1 + 4.0 * pace) + which * (0.39 + 0.62 * pace);
+        vec2 axis;
+        float dose;
+        if (flank) {
+            if (which != side) continue;
+            float dz = (z - axle) * car.shape.z;
+            float run = dz * sign(rear);
+            float time_s = max(0.0, run) / max(abs(rear), 1.0);
+            float arc = 0.14 + lift * time_s - 4.905 * time_s * time_s;
+            float band = 0.16 + 0.15 * pace + 0.12 * shear + min(0.20, time_s * 0.62);
+            float spread = bell((h - arc) / band) * smoothstep(-0.10, 0.24, run);
+            float reach = front ? 2.15 : 1.35;
+            spread *= 1.0 - smoothstep(0.36 * reach, reach, abs(dz));
+            float arch = bell((length(vec2(dz, h - r)) - 1.18 * r) / (0.145 + 0.068 * shear));
+            float rocker = bell((h - 0.20) / 0.17) * bell((dz - (front ? 0.85 : -0.45)) / (front ? 0.92 : 0.60));
+            float wells = arch * (1.85 + 0.78 * jet.w + 0.45 * pace);
+            // Keep lower arches/rockers strong; strongly reduce upper side panels.
+            float upper = mix(1.0, 0.14, smoothstep(0.32, 0.54, h)) * (1.0 - 0.96 * smoothstep(0.58, 0.92, h));
+            dose = (wells + spread * 1.55 + rocker * (front ? 1.35 : 0.78)) * upper;
+            dose *= clamp(1.0 + 0.78 * skid * side, 0.36, 1.85);
+            if (watery) {
+                // Fine liquid can reach glass above the path of the heavy clods.
+                dose += (0.065 + 0.36 * pace) * bell((h - arc - 0.39) / 0.57)
+                        * bell((run - 0.66) / 1.04) * (1.0 + 0.62 * skid * side);
+            }
+            axis = vec2(rear, lift - 9.81 * time_s);
+        } else if (deck) {
+            // Hood, roof and trunk receive very small, sparse splatters.
+            float dx = (p.y - 384.0) / 512.0 - (which < 0.0 ? 0.09 : 0.91);
+            float run = (z - axle) * sign(rear);
+            float return_flow = bell((dx - 0.16 * skid) / 0.22) * bell((run - 0.09) / 0.20);
+            float ends = smoothstep(0.24, 0.49, abs(z - 0.5));
+            dose = (0.001 + 0.012 * ends) * return_flow * (0.20 + 0.60 * pace);
+            if (watery) dose += (0.025 + 0.16 * ends) * pace * (0.25 + return_flow);
+            axis = vec2(rear, cross_speed);
+        } else if (rim) {
+            if (i != int(p.x / 256.0)) continue;
+            vec2 uv = fract(p / 256.0) * 2.0 - 1.0;
+            float low = dot(uv, vec2(-cos(car.angle[i]), sin(car.angle[i])));
+            dose = (0.52 + 0.70 * length(uv) + 0.67 * max(low, 0.0)) * (1.0 + 0.31 * jet.w);
+            axis = vec2(uv.y, -uv.x) * fore + uv * 0.58;
+        } else {
+            if (front != (p.x < 512.0)) continue;
+            float dx = (fract(p.x / 512.0) - 0.5 - 0.39 * which) * car.shape.x;
+            float distance_m = (front ? axle : 1.0 - axle) * car.shape.z;
+            float flight = distance_m / max(1.3, abs(rear));
+            float arc = clamp(0.20 + lift * flight - 4.905 * flight * flight, 0.11, 0.68);
+            float lateral = dx - clamp(cross_speed * flight, -0.45, 0.45);
+            float corner = bell(lateral / (0.30 + 0.15 * shear)) * bell((h - arc) / 0.24);
+            float wake = bell((h - 0.25) / 0.20) * bell(dx / 0.80);
+            float end_scale = front ? 0.42 : 0.20;
+            dose = (corner * 1.10 + wake * 0.07) * end_scale * ((rear > 0.0) == !front ? 1.0 : 0.16);
+            if (watery) dose += 0.22 * pace * bell((h - 0.51) / 0.61);
+            axis = vec2(cross_speed - dx, lift - 6.4 * flight);
+        }
+        float delivery = jet.x * pulse * dose;
+        result += vec4(axis / max(0.05, length(axis)), 1.0, shear) * delivery;
+    }
+    return result;
+}
+
+// One coherent event may leave a mass, a detached tail and fine satellites.
+// Group selection is per impact, never independent random dots per pixel.
+float deposit(vec2 pos, vec2 flow, float salt, float spacing, float chance,
+              float shear, float deep, int scale_id) {
+    vec2 seed = vec2(mod(salt, 239.0), floor(salt / 239.0));
+    vec3 shift = hash3(seed + 14.83);
+    vec2 g = pos / (spacing * mix(0.81, 1.23, shift.z)) + shift.xy;
+    vec2 k = floor(g);
+    vec3 pick = hash3(k + seed * 1.27);
+    if (pick.z > chance) return 0.0;
+    vec3 spec = hash3(k.yx + seed * 2.53 + 17.1);
+    vec3 pose = hash3(k + seed.yx * 3.73 + 66.9);
+    float row;
+    if (scale_id == 0) row = pick.x < 0.61 ? 1.0 : 3.0;
+    else if (scale_id == 1) row = pick.x < 0.32 ? 0.0 : (pick.x < 0.62 ? 2.0 : 7.0);
+    else row = pick.x < 0.25 + 0.21 * deep ? 4.0 : (pick.x < 0.57 + 0.19 * shear ? 5.0 : 6.0);
+    float a = (pose.x - 0.5) * mix(1.33, 0.45, shear);
+    vec2 axis = flow * cos(a) + vec2(-flow.y, flow.x) * sin(a);
+    float size = mix(0.51, 0.93, spec.x);
+    vec2 q = fract(g) - 0.5 - (pose.yz - 0.5) * (0.69 - 0.62 * size);
+    vec2 uv = vec2(dot(q, axis), dot(q, vec2(-axis.y, axis.x))) / size;
+    uv.y /= mix(0.57, 1.03, spec.y) * (1.0 - 0.26 * shear);
+    if (spec.z < 0.5) uv.y *= -1.0;
+    uv.y += 0.16 * uv.x * uv.x * (pose.x - 0.5);
+    if (any(greaterThan(abs(uv), vec2(0.49)))) return 0.0;
+    vec2 tile = vec2(floor(4.0 * pick.y), row);
+    return textureLod(patterns, (tile + uv + 0.5) / vec2(4.0, 8.0), 0.0).r
+           * (0.77 + 0.23 * spec.x) * smoothstep(pick.z, pick.z + 0.006, chance);
+}
+
+float beads(vec2 pos, float pitch, float chance, float seq) {
+    vec2 key = vec2(mod(seq, 197.0), floor(seq / 197.0));
+    vec2 q = pos / pitch + hash3(key + 23.91).xy;
+    vec3 h = hash3(floor(q) + key * 2.73);
+    if (h.z > chance) return 0.0;
+    vec2 d = fract(q) - 0.5 - (h.xy - 0.5) * 0.51;
+    d.y *= 0.92 - h.x * 0.23;
+    float radius = 0.125 + 0.14 * h.y;
+    return sqrt(max(0.0, 1.0 - dot(d,d) / (radius * radius))) * (0.36 + 0.63 * h.x);
+}
+
+void update_pixel(ivec2 px, vec2 film, float dt, int source, int flags) {
+    if (px.y < 0 || px.y >= 1024 || (px.x >= 1024 && px.y >= 896)) return;
+    vec4 state = imageLoad(coat, px);
+    vec2 p = vec2(px) + 0.5;
+    float seq = car.step_data.y;
+    bool fluid = source >= 3;
+    bool dust_on = (flags & 1) != 0;
+    bool earth_on = (flags & 2) != 0;
+    bool water_on = (flags & 4) != 0;
+
+    // Film evaporates independently of bound water. Mineral load settles into
+    // a thin, persistent stain even when the vehicle has since changed surface.
+    state.b *= exp2(-dt / (23.0 + 13.0 * state.a));
+    if (state.b < 0.0005) state.b = 0.0;
+    film.r = max(0.0, film.r * exp2(-dt / 13.0) - dt * 0.008);
+    float settled = film.r < 0.016 ? film.g : film.g * (1.0 - exp(-dt * 0.21));
+    state.g += (1.0 - state.g) * settled;
+    film.g -= settled;
+
+    vec4 spray_data = spray(p, fluid);
+    if (spray_data.z > 0.0001) {
+        vec2 flow = length(spray_data.xy) > 0.00001 ? normalize(spray_data.xy) : vec2(1.0, 0.0);
+        float shear = clamp(spray_data.w / spray_data.z, 0.0, 1.0);
+        float patchiness = noise_at(p * 0.0105);
+        float grain = noise_at(p * 0.145);
+        float hold = 0.25 + 1.15 * patchiness + 0.32 * (grain - 0.5);
+        float flux = dt * spray_data.z;
+#ifdef DIRTLAB_06
+        // Tune collected mass and event frequency. The material, optical
+        // coverage, regional throw, placement and atlas remain those of 05B.
+        flux *= fluid ? 1.29 : 1.70;
+#endif
+        float dose = flux * car.step_data.w * hold;
+        if (source == 0 && dust_on) {
+            state.r += (1.0 - state.r) * (1.0 - exp(-0.093 * dose));
+        } else if ((source == 1 || source == 2) && earth_on) {
+            float deep = source == 2 ? 1.0 : 0.0;
+            float stick = max(0.05, tune.mud.x);
+            float big_stain = max(0.0, tune.mud.y);
+            float rate_gain = max(0.05, tune.mud.z);
+            float density = clamp(tune.mud.w, 0.2, 1.6);
+            float entry_boost = 1.0 + 0.95 * smoothstep(4.0, 22.0, abs(car.chassis.z));
+            float mud_dose = dose * stick * rate_gain * density * entry_boost;
+            // Broad irregular adhesion bands avoid repeating round dots.
+            float pocket = noise_at(p * 0.015 + floor(seq * 0.14) * vec2(0.47, 0.89));
+            float warp_x = noise_at(p * 0.043 + vec2(3.1, 7.4)) - 0.5;
+            float warp_y = noise_at(p * 0.043 + vec2(11.7, 2.3)) - 0.5;
+            bool on_deck = p.y >= 384.0 && p.x >= 1024.0;
+            bool on_rear = p.y >= 384.0 && p.y < 768.0 && p.x >= 512.0 && p.x < 1024.0;
+            float group = 0.14 + 1.28 * smoothstep(0.36, 0.88, pocket) + 0.38 * state.g;
+            float hit = min(0.76, mud_dose * group * (0.85 + 0.44 * deep));
+            vec2 field = p + vec2(warp_x * 9.0 + (patchiness - 0.5) * 3.0, warp_y * 9.0 + (grain - 0.5) * 3.0);
+            float fine_rate = 1.05;
+#ifdef DIRTLAB_06
+            fine_rate = 1.16;
+#endif
+            float mist = deposit(field, flow, seq, 22.0, min(0.84, hit * fine_rate), shear, deep, 0);
+            float clod = deposit(field, flow, seq + 1087.0, 48.0, min(0.84, hit * (on_deck ? 0.52 : 1.05)), shear, deep, 1);
+            float mass_region = on_deck ? 0.18 : (on_rear ? 0.28 : 1.0);
+            float mass_chance = min(0.82, hit * (0.28 + 0.38 * deep + 0.24 * shear) * big_stain * mass_region);
+            float mass = deposit(field, flow, seq + 2011.0, 96.0, mass_chance, shear, deep, 2);
+            float streak = deposit(field * vec2(0.68, 1.12), flow, seq + 3191.0, 128.0, mass_chance * 0.55, max(shear, 0.45), deep, 2);
+            float big_hit = max(mass, streak * 0.85);
+            float strike = 1.0 - (1.0 - mist * 0.64) * (1.0 - clod) * (1.0 - big_hit);
+            strike += 0.38 * strike * (1.0 - strike) * state.g * state.b;
+            // Minimal base film so clean paint islands remain visible even after long runs.
+            float base = min(0.09, mud_dose * (0.003 + 0.002 * deep) * smoothstep(0.35, 0.88, patchiness));
+            float add = clamp(base + strike * (0.68 + 0.20 * deep), 0.0, 0.90);
+            state.g += (1.0 - state.g) * add;
+            state.b = mix(state.b, 0.46 + 0.54 * deep, min(1.0, 2.2 * add));
+            float mound = max(0.74 * clod, big_hit * 1.05) + 0.14 * mist;
+            state.a += (1.0 - state.a) * min(1.0, mound * (0.72 + 0.32 * deep) + 0.14 * base);
+        } else if (fluid && water_on) {
+            bool road = source == 5;
+            float spray_rate = min(0.93, flux * (road ? 1.9 : 2.75) * (0.66 + patchiness));
+            float drops = beads(p, road ? 4.7 : 8.2, spray_rate, seq);
+            if (!road) {
+                drops += beads(p, 13.5, 0.36 * spray_rate, seq + 1151.0);
+                drops += deposit(p, flow, seq + 1477.0, 58.0, 0.55 * spray_rate, shear, 0.0, 1);
+            }
+            float amount = drops * (road ? 0.35 : 0.88) + flux * (road ? 0.08 : 0.13) * hold;
+            film.r = min(1.35, film.r + amount);
+            if (source == 4 && earth_on) {
+                film.g = min(0.72, film.g + amount * 0.38 * car.step_data.w);
+            }
+        }
+    }
+    imageStore(coat, px, state);
+    imageStore(liquid, px, vec4(film, 0.0, 0.0));
+}
+
+void main() {
+    int packed_mode = int(car.step_data.z);
+    float dt = car.step_data.x;
+    // Disjoint adjacent pairs on alternating steps. No cross-thread read/write
+    // hazard, separate history allocation, or movement across UV islands.
+    int y = int(gl_GlobalInvocationID.y) * 2 - (int(car.step_data.y) & 1);
+    if (y >= 1024) return;
+    ivec2 low = ivec2(int(gl_GlobalInvocationID.x), y);
+    ivec2 high = low + ivec2(0, 1);
+    vec2 a = y >= 0 ? imageLoad(liquid, low).rg : vec2(0);
+    vec2 b = y < 1023 ? imageLoad(liquid, high).rg : vec2(0);
+    bool vertical = y >= 0 && (y < 383 || (low.x < 1024 && y >= 384 && y < 767));
+    if (vertical && b.r > 0.21) {
+        float grip = 0.21 + 0.20 * hash3(vec2(low)).x;
+        float drip = min(max(0.0, 1.2 - a.r), max(0.0, b.r - grip) * min(dt * 6.0, 0.78));
+        vec2 moved = b * (drip / b.r);
+        a += moved;
+        b -= moved;
+    }
+    update_pixel(low, a, dt, packed_mode & 7, packed_mode >> 3);
+    update_pixel(high, b, dt, packed_mode & 7, packed_mode >> 3);
+}

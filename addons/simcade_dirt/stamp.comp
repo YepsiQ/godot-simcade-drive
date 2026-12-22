@@ -1,0 +1,68 @@
+#version 450
+
+layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
+#ifdef SOIL_02
+layout(set = 0, binding = 0, rg32f) uniform image2D soil;
+#else
+layout(set = 0, binding = 0, r32f) uniform image2D soil;
+#endif
+layout(push_constant, std430) uniform Stroke {
+    vec4 segment[4]; // previous.xz, current.xz in world metres
+    vec4 depth_m;
+    vec4 grid;       // dispatch origin in texels, pitch in metres, half width
+#ifdef SOIL_02
+    vec4 clock_s;    // x = monotonic contact time
+#endif
+#ifdef SOIL_03
+    vec4 sideways;   // signed side load, relative to each swept track
+#endif
+} stroke;
+
+// A single invocation owns each texel for all four swept contact patches.
+void main() {
+    ivec2 pixel = ivec2(stroke.grid.xy) + ivec2(gl_GlobalInvocationID.xy);
+    if (any(greaterThanEqual(pixel, imageSize(soil)))) return;
+    vec2 p = (vec2(pixel) + 0.5) * stroke.grid.z - stroke.grid.w;
+    float cut = 0.0;
+    float shoulder = 0.0;
+    for (int i = 0; i < 4; ++i) {
+        float pressure = stroke.depth_m[i];
+        if (pressure <= 0.0) continue;
+        vec2 a = stroke.segment[i].xy;
+        vec2 ab = stroke.segment[i].zw - a;
+        float t = clamp(dot(p - a, ab) / max(dot(ab, ab), 1e-9), 0.0, 1.0);
+        vec2 offset = p - (a + t * ab);
+        float d = length(offset);
+        float bank = 0.0;
+#ifdef SOIL_03
+        // Shift loose soil toward the side into which a sliding tyre ploughs.
+        vec2 right = vec2(-ab.y, ab.x) * inversesqrt(max(dot(ab, ab), 1e-8));
+        bank = stroke.sideways[i] * clamp(dot(offset, right) / 0.14, -1.0, 1.0);
+#endif
+        // Rounded tread floor, steep sides, and displaced soil outside the tread.
+        cut = max(cut, pressure * (1.0 - smoothstep(0.059, 0.151, d)));
+        shoulder = max(shoulder, pressure * (0.44 + 0.14 * bank) *
+                       (1.0 - smoothstep(0.0, 0.068, abs(d - 0.190 - 0.012 * bank))));
+    }
+    if (cut + shoulder <= 0.0) return;
+
+    // A later stroke can cut through a ridge, but a ridge never fills a rut.
+    // Taking the envelope also keeps a stopped tyre from digging every tick.
+    vec2 previous = imageLoad(soil, pixel).rg;
+    float h = previous.r;
+    float next_h = cut > 0.0 ? min(h, -cut) : (h < 0.0 ? h : max(h, shoulder));
+#ifdef SOIL_03
+    // Consolidate an old floor once on re-entry, not per physics tick. Never
+    // raise an already deeper cut or keep digging without a new pass.
+    if (cut > 0.0 && h < -0.008 && stroke.clock_s.x - previous.g > 0.12) {
+        next_h = min(next_h, max(-0.081, h * 1.045));
+    }
+#endif
+    float touched = 0.0;
+#ifdef SOIL_02
+    // Re-crossing a rut freshens its floor even if the previous cut was deeper.
+    // A nearby rim must not refresh an older groove.
+    touched = (cut > 0.0 || h >= 0.0) ? stroke.clock_s.x : previous.g;
+#endif
+    imageStore(soil, pixel, vec4(next_h, touched, 0.0, 1.0));
+}
