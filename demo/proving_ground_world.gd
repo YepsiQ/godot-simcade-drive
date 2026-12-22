@@ -68,9 +68,9 @@ const LIGHTING_PRESETS := [
 	},
 	{
 		"name": "Night Proving Ground",
-		"sun_pitch": -34.0, "sun_yaw": -42.0, "sun_energy": 0.45, "sun_color": Color("88aee6"),
-		"sky_top": Color("0a1224"), "sky_horizon": Color("1d2f52"), "ground_bottom": Color("0c1018"),
-		"ambient": 0.30, "exposure": 1.08, "fog": 0.0005, "fog_color": Color("16233d"), "night": true,
+		"sun_pitch": -34.0, "sun_yaw": -42.0, "sun_energy": 0.65, "sun_color": Color("96baf0"),
+		"sky_top": Color("0b1529"), "sky_horizon": Color("223860"), "ground_bottom": Color("0e141f"),
+		"ambient": 0.36, "exposure": 1.10, "fog": 0.00045, "fog_color": Color("1a2a47"), "night": true,
 	},
 ]
 
@@ -496,9 +496,35 @@ func _build_handling_course() -> void:
 	road_mesh.layers = 2
 	add_child(road_mesh)
 
-	# Visual shoulders & clear English track markers
+	# Visual & solid drivable dirt shoulders flanking the Handling + DirtLab strip.
+	# Top sits at y = -0.015 m (flush with the road and DirtLab edges) so wheels crossing |X| > 12 m
+	# never fall into a void while DirtLab retains 100% ownership of [-12..+12, -240..-168].
 	for side: float in [-1.0, 1.0]:
-		_add_box(Vector3(side * 34.0, -0.32, -180.0), Vector3(44.0, 0.5, 480.0), _dirt_shoulder_mat)
+		var sh_center := Vector3(side * 36.0, -0.265, -180.0)
+		var sh_size := Vector3(48.0, 0.5, 500.0)
+		var sh_cs := CollisionShape3D.new()
+		var sh_box := BoxShape3D.new()
+		sh_box.size = sh_size
+		sh_cs.shape = sh_box
+		sh_cs.position = sh_center
+		body_node.add_child(sh_cs)
+		_add_box(sh_center, sh_size, _dirt_shoulder_mat)
+
+	# Continuous safety ground apron around the entire proving ground outside the 24x72 m DirtLab strip
+	# (four solid surrounding slabs forming a clean cutout strictly over X in [-12, +12], Z in [-240, -168]).
+	var apron_slabs := [
+		[Vector3(-196.0, -0.35, -1100.0), Vector3(368.0, 0.5, 2900.0)], # West of X = -12
+		[Vector3(166.0, -0.35, -1100.0), Vector3(308.0, 0.5, 2900.0)],  # East of X = +12
+		[Vector3(0.0, -0.35, 91.0), Vector3(24.0, 0.5, 518.0)],        # South of Z = -168 (beneath asphalt)
+		[Vector3(0.0, -0.35, -1395.0), Vector3(24.0, 0.5, 2310.0)],    # North of Z = -240 (beneath crest/straight)
+	]
+	for slab: Array in apron_slabs:
+		var a_cs := CollisionShape3D.new()
+		var a_box := BoxShape3D.new()
+		a_box.size = slab[1]
+		a_cs.shape = a_box
+		a_cs.position = slab[0]
+		body_node.add_child(a_cs)
 
 	var yellow := _solid_mat(Color("ffad39"))
 	var white := _solid_mat(Color("f4efe0"))
@@ -506,7 +532,9 @@ func _build_handling_course() -> void:
 	for n: int in 12:
 		_add_box(curb_shape.position + Vector3(n - 5.75, 0.001, 0.0), Vector3(0.5, curb_box.size.y, curb_box.size.z + 0.003), yellow)
 	for s in range(-20, 386, 8):
-		for x: float in [-5.5, 5.5]:
+		var in_mud := s >= 166 and s <= 242
+		var bollard_x := 11.2 if in_mud else 5.8
+		for x: float in [-bollard_x, bollard_x]:
 			var h := _track_height(float(s))
 			_add_box(Vector3(x, h + 0.22, -float(s)), Vector3(0.12, 0.55, 0.12), white)
 			_add_box(Vector3(x, h + 0.42, -float(s)), Vector3(0.13, 0.12, 0.13), yellow)
@@ -522,7 +550,7 @@ func _build_handling_course() -> void:
 	for item: Array in section_titles:
 		var lbl := Label3D.new()
 		lbl.text = String(item[1])
-		lbl.position = Vector3(5.8, 1.60, -float(item[0]))
+		lbl.position = Vector3(11.6 if float(item[0]) == 168.0 else 6.4, 1.65, -float(item[0]))
 		lbl.font_size = 64
 		lbl.outline_size = 20
 		lbl.pixel_size = 0.006
@@ -565,23 +593,34 @@ func _build_drift_pad() -> void:
 
 	var amber := _solid_mat(Color("ff842b"))
 	var white := _solid_mat(Color("eef5ed"))
-	# Slalom & constant-radius corner gates
+	var cyan := _solid_mat(Color("38bdf8"))
+	# Slalom & constant-radius corner gates (west side of apron)
 	for i: int in 5:
 		var x := 0.0 if i == 4 else (2.8 if i % 2 == 0 else -2.8)
 		for side: float in [-1.0, 1.0]:
 			_add_box(Vector3(PAD_X + x + side * 2.4, 0.52, -44.0 - i * 23.0), Vector3(0.3, 1.04, 0.3), amber)
-	# Drift S-bend markers
-	for i: int in 29:
-		var u := i / 28.0
-		var x := DRIFT_X + 13.0 * (1.0 - cos(TAU * u))
-		var edge := Vector3(1.0, 0.0, 13.0 * TAU / 110.0 * sin(TAU * u)).normalized()
-		for side: float in [-1.0, 1.0]:
-			var centerline := Vector3(x, 0.14, -45.0 - 110.0 * u)
-			_add_box(centerline + side * edge * 6.0, Vector3(0.45, 0.28, 0.45), amber if i % 4 == 0 else white)
-	# 16 m radius circular drift ring
-	for i: int in 32:
-		var mark := Vector3(94.0, 0.018, -82.0) + Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 32.0) * 16.0
-		_add_box(mark, Vector3(0.52, 0.036, 0.52), amber)
+	# Painted flat tarmac skidpad drift ring (16 m inner + 26 m outer clipping lane, centered at (120, -90))
+	var ring_center := Vector3(DRIFT_X, 0.008, -90.0)
+	for i: int in 48:
+		var ang := TAU * float(i) / 48.0
+		var dir := Vector3(cos(ang), 0.0, sin(ang))
+		# Flat painted inner & outer dashed tarmac marks (never clip car bumpers!)
+		var inner_mark := ring_center + dir * 14.0
+		var outer_mark := ring_center + dir * 24.5
+		var m_in := _add_box_rot(inner_mark, Vector3(0.55, 0.012, 1.35), amber if i % 2 == 0 else white, -ang)
+		var m_out := _add_box_rot(outer_mark, Vector3(0.45, 0.012, 1.65), cyan if i % 4 == 0 else white, -ang)
+		if m_in == null or m_out == null:
+			pass
+	# Center donut pylon marker (well inside the 14 m inner circle)
+	_add_box(Vector3(DRIFT_X, 0.45, -90.0), Vector3(1.1, 0.9, 1.1), amber)
+	_add_box(Vector3(DRIFT_X, 0.95, -90.0), Vector3(1.2, 0.16, 1.2), white)
+	# Painted drift S-bend centerline guide strips north of the ring (Z in [-135, -210])
+	for i: int in 24:
+		var u := float(i) / 23.0
+		var x := DRIFT_X + 14.0 * sin(TAU * u)
+		var centerline := Vector3(x, 0.008, -135.0 - 75.0 * u)
+		_add_box(centerline + Vector3(-6.5, 0.0, 0.0), Vector3(0.45, 0.012, 1.8), amber if i % 3 == 0 else white)
+		_add_box(centerline + Vector3(6.5, 0.0, 0.0), Vector3(0.45, 0.012, 1.8), amber if i % 3 == 0 else white)
 
 
 func _build_high_speed_straight() -> void:
@@ -653,7 +692,7 @@ func _build_crash_yard_markers() -> void:
 		lbl.rotation.x = -PI * 0.5
 
 
-func _add_box(center: Vector3, size: Vector3, mat: Material, asphalt_layer: bool = false) -> void:
+func _add_box(center: Vector3, size: Vector3, mat: Material, asphalt_layer: bool = false) -> MeshInstance3D:
 	var node := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = size
@@ -663,6 +702,13 @@ func _add_box(center: Vector3, size: Vector3, mat: Material, asphalt_layer: bool
 		node.layers = 2
 	node.position = center
 	add_child(node)
+	return node
+
+
+func _add_box_rot(center: Vector3, size: Vector3, mat: Material, yaw: float) -> MeshInstance3D:
+	var node := _add_box(center, size, mat, false)
+	node.rotation.y = yaw
+	return node
 
 
 func _solid_mat(c: Color) -> StandardMaterial3D:

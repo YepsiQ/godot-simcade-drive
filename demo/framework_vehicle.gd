@@ -246,10 +246,16 @@ func place(pos: Vector3, yaw: float = 0.0, drop: float = 0.0) -> void:
 	body.reset_physics_interpolation()
 
 
+func handle_input_event(event: InputEvent) -> void:
+	if not is_player or _ai_override:
+		return
+	input_collector.handle_input_event(event, body)
+
+
 func step_input(dt: float) -> void:
 	if not is_player or _ai_override:
 		return
-	input_collector.sample(dt, body)
+	input_collector.poll(dt, body)
 
 
 func step_audio(dt: float) -> void:

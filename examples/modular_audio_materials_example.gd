@@ -59,8 +59,12 @@ func _ready() -> void:
 	cam.current = true
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	input_driver.handle_input_event(event, car)
+
+
 func _physics_process(dt: float) -> void:
-	input_driver.sample(dt, car)
+	input_driver.poll(dt, car)
 	var t := car.telemetry
 	synth.step_audio(dt, t.rpm, car.controls.throttle, t.engine_load, t.gear, false, t.sync_rpm)
 	chase.follow(dt, cam, car, false)

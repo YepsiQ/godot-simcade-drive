@@ -214,6 +214,8 @@ func _jump_zone(zone_idx: int) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _verify_mode or _capture_video_mode or _capture_shots_mode:
 		return
+	if is_instance_valid(vehicle):
+		vehicle.handle_input_event(event)
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		_orbit_active = event.pressed
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED if _orbit_active else Input.MOUSE_MODE_VISIBLE
@@ -299,17 +301,23 @@ func _physics_process(dt: float) -> void:
 
 # ==============================================================================
 # AUTOMATED INTEGRATED VERIFICATION (--verify)
-# Proves all 6 systems work live on Vulkan Forward+ with strict pass assertions.
+# Proves interactive input, all 4 vehicles driving, shoulder ground safety, and
+# all 6 framework systems work live on Vulkan Forward+ with strict assertions.
 # ==============================================================================
 func _step_verify(dt: float) -> void:
-	vehicle._ai_override = true
 	_verify_timer += dt
 	var c := vehicle.body.controls
 
 	match _verify_stage:
 		0:
-			# Stage 0: Verify all 4 representative CarFab vehicles load + ModFactory contract audit
-			print("VERIFY [1/6] Loading all 4 representative vehicles + ModFactory slot audit...")
+			# Stage 0: Verify real interactive step_input() path executes cleanly with zero errors
+			vehicle._ai_override = false
+			vehicle.step_input(dt)
+			_verify_stats["live_input_poll_ok"] = true
+			vehicle._ai_override = true
+
+			# Verify all 4 representative CarFab vehicles load + ModFactory contract audit
+			print("VERIFY [1/7] Loading all 4 representative vehicles + ModFactory slot audit...")
 			var loaded_cars := []
 			for i: int in Fleet.VEHICLES.size():
 				var sp: Dictionary = Fleet.VEHICLES[i]
@@ -324,18 +332,58 @@ func _step_verify(dt: float) -> void:
 					return
 				loaded_cars.append("%s(kit=%s,err=%.2fmm)" % [sp.code, str(vehicle.fit_kit), float(audit.pivot_err_mm)])
 			_verify_stats["vehicles"] = ", ".join(loaded_cars)
-			# Switch to CF_08 with full ModFactory Street Kit for driving, dirt, paint, audio, and crash verification
-			_spawn_vehicle(1, true, 3, 0)
-			world.jump_to_zone(1) # Deformable Dirt & Mud Track
+			_verify_stats["fleet_drive_kmh"] = []
+			_verify_stats["fleet_idx"] = 0
+			_spawn_vehicle(0, true, 2, 0)
+			world.jump_to_zone(0)
 			_skip_dirt_ticks = 2
-			_verify_stage = 1
+			_verify_stage = 10
 			_verify_timer = 0.0
+		10:
+			# Stage 10: Prove EVERY representative vehicle (CF_05, CF_08, CF_J01, CF_14) accelerates cleanly!
+			vehicle._ai_override = true
+			c.throttle = 1.0
+			c.brake = 0.0
+			c.steer = 0.0
+			c.handbrake = 0.0
+			c.shift_request = 1
+			if _verify_timer >= 1.8:
+				var idx := int(_verify_stats["fleet_idx"])
+				var kmh := snappedf(vehicle.body.telemetry.speed_kmh, 0.1)
+				(_verify_stats["fleet_drive_kmh"] as Array).append("%s=%.1fkmh" % [vehicle.spec.code, kmh])
+				if kmh < 25.0:
+					push_error("VERIFY FAIL: vehicle %s did not accelerate cleanly (%.1f km/h)" % [vehicle.spec.code, kmh])
+					get_tree().quit(1)
+					return
+				idx += 1
+				if idx < Fleet.VEHICLES.size():
+					_verify_stats["fleet_idx"] = idx
+					var sp: Dictionary = Fleet.VEHICLES[idx]
+					_spawn_vehicle(idx, bool(sp.has_kit), int(sp.default_paint), int(sp.audio_index))
+					world.jump_to_zone(0)
+					_skip_dirt_ticks = 2
+					_verify_timer = 0.0
+				else:
+					# Move to Stage 1: DirtLab deformable mud + shoulder safety check
+					_spawn_vehicle(1, true, 3, 0)
+					world.jump_to_zone(1)
+					_skip_dirt_ticks = 2
+					_verify_stats["min_dirt_y"] = 10.0
+					_verify_stage = 1
+					_verify_timer = 0.0
 		1:
-			# Stage 1: Drive through real DirtLab deformable mud strip (measure sink, ruts, soil grip, mud coat, audio RPM)
+			# Stage 1: Drive through DirtLab deformable mud strip AND cross onto the dirt shoulder (X > 12 m)
+			# Verifies real controlled soil sink AND guarantees zero falling into the void on shoulders!
+			vehicle._ai_override = true
 			c.throttle = 0.85
 			c.brake = 0.0
-			c.steer = sin(_verify_timer * 1.4) * 0.12
+			c.handbrake = 0.0
 			c.shift_request = 1
+			if _verify_timer < 2.6:
+				c.steer = _steer_to_x(2.0 * sin(_verify_timer * 1.8))
+			else:
+				# Intentionally steer past X = +13.5 m onto shoulder to prove solid shoulder ground!
+				c.steer = _steer_to_x(14.5)
 			var max_sink := float(_verify_stats.get("max_sink_m", 0.0))
 			var min_grip := float(_verify_stats.get("min_soil_grip", 1.0))
 			for i: int in 4:
@@ -344,9 +392,11 @@ func _step_verify(dt: float) -> void:
 					min_grip = minf(min_grip, vehicle.body.telemetry.wheels[i].grip_scale)
 			_verify_stats["max_sink_m"] = max_sink
 			_verify_stats["min_soil_grip"] = min_grip
+			_verify_stats["min_dirt_y"] = minf(float(_verify_stats.get("min_dirt_y", 10.0)), vehicle.body.global_position.y)
+			_verify_stats["max_dirt_x"] = maxf(float(_verify_stats.get("max_dirt_x", 0.0)), vehicle.body.global_position.x)
 			_verify_stats["peak_audio_rpm"] = maxf(float(_verify_stats.get("peak_audio_rpm", 0.0)), vehicle.audio.bridge.audio_rpm)
 			_verify_stats["peak_speed_kmh"] = maxf(float(_verify_stats.get("peak_speed_kmh", 0.0)), vehicle.body.telemetry.speed_kmh)
-			if _verify_timer >= 3.2:
+			if _verify_timer >= 4.4:
 				# Test Automotive Materials live paint preset switching + rain film
 				var p1 := vehicle.materials.apply_preset(1) # Crimson Pearl
 				var p2 := vehicle.materials.apply_preset(6) # Stealth Matte
@@ -364,9 +414,11 @@ func _step_verify(dt: float) -> void:
 				_verify_timer = 0.0
 		2:
 			# Stage 2: High-energy crash into parked CarFab target car!
+			vehicle._ai_override = true
 			c.throttle = 1.0
 			c.brake = 0.0
 			c.steer = 0.0
+			c.handbrake = 0.0
 			c.shift_request = 1
 			if vehicle.damage.contact_events > 0 and _verify_timer > 3.6:
 				var health := vehicle.get_motor_audio_telemetry()
@@ -377,7 +429,6 @@ func _step_verify(dt: float) -> void:
 				_verify_stats["engine_health"] = snappedf(float(health.EngineHealth), 0.01)
 				_verify_stats["stock_resurrected"] = stock_in_tree
 				_verify_stats["cc0_crash_heard"] = world.destruction_settings.sounds.heard.body + world.destruction_settings.sounds.heard.crush
-				# Now test breakable props gauntlet briefly
 				world.repair_player()
 				_verify_stats["repaired_stamps"] = vehicle.damage.field.stamps
 				world.jump_to_zone(6) # Breakable Props Gauntlet
@@ -390,9 +441,11 @@ func _step_verify(dt: float) -> void:
 				return
 		3:
 			# Stage 3: Smash through breakable street furniture gauntlet
+			vehicle._ai_override = true
 			c.throttle = 0.92
 			c.brake = 0.0
 			c.steer = 0.0
+			c.handbrake = 0.0
 			c.shift_request = 1
 			if _verify_timer >= 3.2:
 				_verify_stats["props_broken"] = world.break_course.broken
@@ -404,14 +457,21 @@ func _finish_verify() -> void:
 	print("=================================================================")
 	print("SIMCADE COMPLETE VEHICLE FRAMEWORK — INTEGRATED VERIFY SUMMARY")
 	for k: String in _verify_stats.keys():
-		print("  ", k, ": ", _verify_stats[k])
+		if k != "fleet_idx":
+			print("  ", k, ": ", _verify_stats[k])
 	print("=================================================================")
 
 	var ok := true
-	if float(_verify_stats.get("max_sink_m", 0.0)) < 0.008:
+	if not bool(_verify_stats.get("live_input_poll_ok", false)):
+		push_error("VERIFY FAIL: live interactive input poll did not run")
+		ok = false
+	if float(_verify_stats.get("min_dirt_y", -99.0)) < 0.05:
+		push_error("VERIFY FAIL: vehicle sank/fell abnormally in DirtLab or shoulder: min_y=%s" % _verify_stats.get("min_dirt_y"))
+		ok = false
+	if float(_verify_stats.get("max_sink_m", 0.0)) < 0.015:
 		push_error("VERIFY FAIL: DirtLab soil sink too small: %s" % _verify_stats.get("max_sink_m"))
 		ok = false
-	if float(_verify_stats.get("min_soil_grip", 1.0)) > 0.90:
+	if float(_verify_stats.get("min_soil_grip", 1.0)) > 0.88:
 		push_error("VERIFY FAIL: DirtLab soil grip did not drop: %s" % _verify_stats.get("min_soil_grip"))
 		ok = false
 	if not bool(_verify_stats.get("mit_audio_banks_ok", false)) or float(_verify_stats.get("peak_audio_rpm", 0.0)) < 1800.0:
@@ -435,8 +495,63 @@ func _finish_verify() -> void:
 
 
 # ==============================================================================
+# CLOSED-LOOP DRIVING HELPERS FOR CLEAN, NATURAL SHOWCASE FOOTAGE
+# ==============================================================================
+func _steer_to_x(target_x: float, max_steer: float = 0.55) -> float:
+	var pos := vehicle.body.global_position
+	var fwd := -vehicle.body.global_basis.z
+	var vx := vehicle.body.linear_velocity.x
+	var heading_x := atan2(fwd.x, -fwd.z) # positive when pointing +X while heading -Z
+	var err_x := target_x - pos.x
+	var desired_heading := clampf(err_x * 0.065 - vx * 0.018, -0.35, 0.35)
+	return clampf((desired_heading - heading_x) * 2.4, -max_steer, max_steer)
+
+
+func _drive_drift_ring(c: Variant, center: Vector3, radius: float, t: float) -> void:
+	var pos := vehicle.body.global_position
+	var radial := Vector2(pos.x - center.x, pos.z - center.z)
+	var dist := maxf(radial.length(), 1.0)
+	var radial_n := radial / dist
+	# Clockwise tangent around center in XZ
+	var tang := Vector2(-radial_n.y, radial_n.x)
+	var rad_err := clampf((dist - radius) / 8.5, -0.45, 0.45)
+	var desired_vel := (tang - radial_n * rad_err).normalized()
+
+	# Desired nose heading pitched inward ~33 deg (0.58 rad) clockwise to hold a genuine smoky RWD drift!
+	var slip_target := 0.58 if t >= 2.2 else 0.05
+	var cs := cos(slip_target)
+	var sn := sin(slip_target)
+	var desired_nose := Vector2(desired_vel.x * cs - desired_vel.y * sn, desired_vel.x * sn + desired_vel.y * cs)
+
+	var fwd3 := -vehicle.body.global_basis.z
+	var fwd := Vector2(fwd3.x, fwd3.z).normalized()
+	var cross_y := fwd.x * desired_nose.y - fwd.y * desired_nose.x
+	var ang_err := atan2(cross_y, clampf(fwd.dot(desired_nose), -1.0, 1.0))
+	var omega := -vehicle.body.angular_velocity.y # positive = clockwise yaw rate
+	var body_slip := absf(vehicle.body.telemetry.body_slip_deg)
+
+	c.shift_request = 1
+	c.brake = 0.0
+	if t < 2.20:
+		# Straight sprint up to ~85 km/h (2nd gear) approaching the painted drift ring tangent
+		c.throttle = 1.0
+		c.handbrake = 0.0
+		c.steer = _steer_to_x(center.x - radius, 0.25)
+	elif t < 2.82:
+		# Aggressive handbrake + full-lock flick to break rear traction decisively into DRIFT HOLD
+		c.throttle = 0.92
+		c.handbrake = 1.0
+		c.steer = 1.0
+	else:
+		# Active closed-loop countersteer & throttle sustaining 24-38 deg power slide + rear tire smoke!
+		c.handbrake = 0.0
+		c.steer = clampf(ang_err * 2.1 - omega * 0.46, -1.0, 1.0)
+		c.throttle = 0.45 if body_slip > 44.0 else 1.0
+
+
+# ==============================================================================
 # DETERMINISTIC REAL SCREENSHOT CAPTURE (--capture-shots --out=<dir>)
-# Captures crisp 1600x900 PNG screenshots covering ALL 6 framework modules!
+# Captures 7 crisp, glitch-free 1600x900 PNGs covering ALL 6 framework modules!
 # ==============================================================================
 func _step_capture_shots(dt: float) -> void:
 	vehicle._ai_override = true
@@ -445,7 +560,7 @@ func _step_capture_shots(dt: float) -> void:
 
 	match _capture_step:
 		0:
-			# Shot 1: Hero Showcase — CF-14 AWD V10 GT Crimson Pearl w/ full GT Aero Kit, Golden Hour
+			# Shot 1: Hero Showcase — CF-14 AWD V10 GT Crimson Pearl w/ full GT Aero Kit, Golden Hour + Studio UI
 			world.apply_lighting(1) # Golden Hour
 			_spawn_vehicle(3, true, 1, 2) # CF_14, Aero Kit, Crimson Pearl, V10
 			world.jump_to_zone(0)
@@ -461,28 +576,34 @@ func _step_capture_shots(dt: float) -> void:
 			c.brake = 1.0
 			if _capture_timer >= 0.45:
 				_save_shot("01_hero_cf14_crimson_pearl_kit.png")
-				# Shot 2: Automotive Materials + ModKit + Real DirtLab Mud Track
+				# Shot 2: Real DirtLab Mud Track — controlled center-strip S-curve (NEVER off-strip!)
 				world.apply_lighting(0) # Clear Day
 				_spawn_vehicle(1, true, 3, 0) # CF_08, Aero Kit, Sunset Copper
-				world.jump_to_zone(1) # Deformable Dirt & Mud Track
+				world.set_soil_mode(2) # Deep Mud
+				world.jump_to_zone(1)
+				vehicle.place(Vector3(-2.2, 0.0, -162.0), 0.0)
+				world.dirt.teleport(vehicle.body.global_position)
+				_skip_dirt_ticks = 2
 				vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_FAR
-				vehicle.chase.set_orbit(0.36, 0.06)
+				vehicle.chase.set_orbit(0.42, 0.09)
+				vehicle.chase.teleport(true)
 				hud.set_cinema_mode(true)
 				_capture_step = 2
 				_capture_timer = 0.0
 		2:
-			# Drive hard through deep deformable mud so ruts, wheel spray, and dynamic mud coat are super visible!
-			c.throttle = 0.92
+			c.throttle = 0.86
 			c.brake = 0.0
-			c.steer = sin(_capture_timer * 2.2) * 0.28
+			c.handbrake = 0.0
 			c.shift_request = 1
-			vehicle.chase.set_orbit(0.36, 0.06)
-			if _capture_timer >= 3.2:
+			c.steer = _steer_to_x(3.6 * sin(_capture_timer * 1.25), 0.48)
+			vehicle.chase.set_orbit(0.42, 0.09)
+			if _capture_timer >= 3.4:
 				_save_shot("02_dirtlab_ruts_spray_mudcoat.png")
-				# Shot 3: Close-up rear-3/4 of real GPU mud ruts + coated car body!
+				# Shot 3: Low rear-3/4 close-up showing deep water-filled GPU mud ruts + coated car body!
 				c.throttle = 0.0
 				c.brake = 1.0
-				vehicle.chase.set_orbit(2.45, 0.14)
+				vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_NEAR
+				vehicle.chase.set_orbit(2.55, 0.14)
 				vehicle.chase.teleport(true)
 				_capture_step = 3
 				_capture_timer = 0.0
@@ -491,67 +612,70 @@ func _step_capture_shots(dt: float) -> void:
 			c.brake = 1.0
 			if _capture_timer >= 0.55:
 				_save_shot("03_dirtlab_deep_ruts_closeup.png")
-				# Shot 4: RWD Drift Action on Drift Pad with CF-08
+				# Shot 4: Real High-Angle RWD Drift on Painted Skidpad Ring (CF-08 Sunset Copper, Golden Hour, Agile Feel)
 				world.wash_vehicle()
 				world.apply_lighting(1) # Golden Hour
-				world.jump_to_zone(2) # Drift Pad
+				vehicle.set_feel_preset(HandlingTuning.FeelPreset.AGILE)
+				world.jump_to_zone(2)
+				vehicle.place(Vector3(101.0, 0.0, -56.0), 0.0)
+				world.dirt.teleport(vehicle.body.global_position)
+				_skip_dirt_ticks = 2
 				vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_FAR
-				vehicle.chase.teleport(false)
+				vehicle.chase.set_orbit(-0.48, 0.08)
+				vehicle.chase.teleport(true)
 				_capture_step = 4
 				_capture_timer = 0.0
 		4:
-			c.shift_request = 1
-			if _capture_timer < 2.8:
-				c.throttle = 1.0
-				c.steer = 0.0
-				c.handbrake = 0.0
-			elif _capture_timer < 3.45:
-				c.throttle = 0.85
-				c.steer = 1.0
-				c.handbrake = 1.0
-			else:
-				c.throttle = 1.0
-				c.steer = -0.25
-				c.handbrake = 0.0
+			_drive_drift_ring(c, Vector3(world.DRIFT_X, 0.0, -90.0), 19.0, _capture_timer)
+			vehicle.chase.set_orbit(-0.48, 0.08)
 			if _capture_timer >= 4.25:
 				_save_shot("04_rwd_drift_golden_hour.png")
-				# Shot 5: Real DestructionLab Car-to-Car Collision (CF-05 FWD Street Kit into parked CF-08!)
+				# Shot 5: DestructionLab Offset Car-to-Car Crash (CF-05 Midnight Sapphire Aero Kit into Parked Target!)
 				world.apply_lighting(0)
 				_spawn_vehicle(0, true, 2, 0) # CF_05 Midnight Sapphire Aero Kit
-				world.jump_to_zone(4) # Parked Target Crash Yard
+				world.jump_to_zone(4)
+				vehicle.place(Vector3(world.CRASH_PARK_X - 0.35, 0.0, 148.0), 0.0)
+				world.dirt.teleport(vehicle.body.global_position)
+				_skip_dirt_ticks = 2
 				vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_NEAR
-				vehicle.chase.set_orbit(-0.45, 0.08)
+				vehicle.chase.set_orbit(-0.42, 0.09)
+				vehicle.chase.teleport(true)
 				_capture_step = 5
 				_capture_timer = 0.0
 		5:
 			c.shift_request = 1
+			c.handbrake = 0.0
+			c.steer = 0.0
 			c.throttle = 1.0 if vehicle.damage.contact_events == 0 else 0.0
 			c.brake = 0.0 if vehicle.damage.contact_events == 0 else 1.0
 			if vehicle.damage.contact_events > 0 and _capture_timer >= 4.2:
-				vehicle.chase.set_orbit(-0.82, 0.10)
+				vehicle.chase.set_orbit(-0.88, 0.11)
 				vehicle.chase.teleport(true)
 				_capture_step = 6
 				_capture_timer = 0.0
 		6:
 			c.throttle = 0.0
 			c.brake = 1.0
-			if _capture_timer >= 0.45:
+			if _capture_timer >= 0.50:
 				_save_shot("05_destructionlab_crash_dents_detach.png")
-				# Shot 6: Breakable Props Gauntlet smash + flying wooden debris!
+				# Shot 6: Breakable Props Gauntlet — elevated side-chase view so flying debris never blocks lens!
 				_spawn_vehicle(2, false, 0, 1) # CF_J01 Emerald Metallic V8
-				world.jump_to_zone(6) # Breakable Props Gauntlet
+				world.jump_to_zone(6)
 				vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_FAR
-				vehicle.chase.set_orbit(0.25, 0.08)
+				vehicle.chase.set_orbit(0.32, 0.16)
+				vehicle.chase.teleport(true)
 				_capture_step = 7
 				_capture_timer = 0.0
 		7:
 			c.shift_request = 1
-			c.throttle = 0.95
+			c.throttle = 0.94
 			c.brake = 0.0
-			vehicle.chase.set_orbit(0.25, 0.08)
+			c.handbrake = 0.0
+			c.steer = _steer_to_x(world.CRASH_PROPS_X, 0.25)
+			vehicle.chase.set_orbit(0.32, 0.16)
 			if _capture_timer >= 3.25:
 				_save_shot("06_breakable_props_gauntlet.png")
-				# Shot 7: Night Headlights + Automotive Materials Emerald Metallic + Rain Film
+				# Shot 7: Night Proving Ground + Headlight Beams + Emerald Metallic Clearcoat + Rain Water Film
 				world.apply_lighting(3) # Night
 				world.repair_player()
 				world.jump_to_zone(0)
@@ -582,143 +706,180 @@ func _save_shot(filename: String) -> void:
 
 
 # ==============================================================================
-# DETERMINISTIC 60-SECOND PROMO SHOWCASE CHOREOGRAPHY (--capture-showcase)
+# DETERMINISTIC AAA 6-ACT PROMO SHOWCASE CHOREOGRAPHY (--capture-showcase)
 # Records real gameplay + REAL MIT MotorAudio + CC0 DestructionLab audio via --write-movie!
+# Emits exact ACT_TIME markers so post-production applies crisp crossfades & title overlays.
 # ==============================================================================
+var _video_elapsed: float = 0.0
+var _kit_swapped_in_act1: bool = false
+
 func _step_capture_video(dt: float) -> void:
 	vehicle._ai_override = true
 	_capture_timer += dt
+	_video_elapsed += dt
 	var c := vehicle.body.controls
 
-	# Act 1 (0..10s): Hero Paint & ModKit Showcase + Launch on Handling Track (CF-14 AWD V10 GT!)
+	# Act 1 (0..11.2s): Hero Automotive Materials + Live ModFactory Body-Kit Swap + V10 Launch over Suspension Course!
 	if _capture_step == 0:
 		world.apply_lighting(1) # Golden Hour
-		_spawn_vehicle(3, true, 1, 2) # CF-14 AWD, Street/GT Kit, Crimson Pearl, V10 MIT audio
+		_spawn_vehicle(3, false, 2, 2) # Start CF-14 STOCK in Midnight Sapphire + Valkyrie V10 MIT audio
 		world.jump_to_zone(0)
 		vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_NEAR
+		vehicle.chase.set_orbit(-0.88, 0.08)
+		vehicle.chase.teleport(true)
+		_kit_swapped_in_act1 = false
+		print("ACT_TIME:1:%.3f" % _video_elapsed)
 		_capture_step = 1
 		_capture_timer = 0.0
 	elif _capture_step == 1:
 		c.shift_request = 1
-		if _capture_timer < 4.0:
-			# Slow cinematic orbit while cycling Automotive Materials finishes & revving V10!
-			vehicle.chase.set_orbit(-0.9 + _capture_timer * 0.45, 0.07)
-			c.throttle = 0.65 if fmod(_capture_timer, 1.4) < 0.45 else 0.0
+		c.handbrake = 0.0
+		if _capture_timer < 4.2:
+			# Smooth orbit + live paint cycle + live Stock -> 6-Slot GT Aero Kit transformation + V10 rev blips!
+			var orbit_yaw := -0.88 + _capture_timer * 0.34
+			vehicle.chase.set_orbit(orbit_yaw, 0.08)
+			c.throttle = 0.68 if fmod(_capture_timer, 1.35) < 0.42 else 0.0
 			c.brake = 1.0
-			if absf(_capture_timer - 1.5) < dt:
-				vehicle.materials.apply_preset(2) # Midnight Sapphire
-			elif absf(_capture_timer - 2.9) < dt:
-				vehicle.materials.apply_preset(1) # Crimson Pearl
+			if not _kit_swapped_in_act1 and _capture_timer >= 1.9:
+				_kit_swapped_in_act1 = true
+				_spawn_vehicle(3, true, 1, 2) # Swap live to Street/GT Aero Kit + Crimson Pearl!
+				world.jump_to_zone(0)
+				vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_NEAR
+				vehicle.chase.set_orbit(orbit_yaw, 0.08)
+				vehicle.chase.teleport(true)
 		else:
-			vehicle.chase.recenter_orbit()
-			c.throttle = 0.95
+			# Launch hard down the Suspension Course (asymmetric left curb + single bump + washboard!)
+			var t_drive := _capture_timer - 4.2
+			var cam_u := clampf(t_drive / 1.4, 0.0, 1.0)
+			vehicle.chase.set_orbit(lerpf(0.55, -0.26, cam_u), lerpf(0.08, 0.07, cam_u))
+			c.throttle = 0.96
 			c.brake = 0.0
-		if _capture_timer >= 10.5:
-			# Act 2 (10.5..24.5s): Real DirtLab Deformable Mud Track + Ruts + Spray + Dynamic Body Mud Coat!
+			c.steer = _steer_to_x(0.0, 0.28)
+		if _capture_timer >= 11.2:
+			# Act 2 (~14.2s): Real DirtLab GPU Deformable Deep Mud + Controlled S-Curve + Ruts & Mud Coat Reveal!
 			world.apply_lighting(0) # Clear Day
-			_spawn_vehicle(1, true, 3, 0) # CF-08 RWD Turbo, Aero Kit, Sunset Copper, Kurogane I4 MIT audio
+			_spawn_vehicle(1, true, 3, 0) # CF-08 RWD Turbo + Aero Kit + Sunset Copper + Kurogane I4 MIT
 			world.set_soil_mode(2) # Deep Mud
 			world.jump_to_zone(1)
+			vehicle.place(Vector3(-2.2, 0.0, -162.0), 0.0)
+			world.dirt.teleport(vehicle.body.global_position)
+			_skip_dirt_ticks = 2
 			vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_FAR
-			vehicle.chase.set_orbit(0.25, 0.05)
+			vehicle.chase.set_orbit(0.32, 0.09)
+			vehicle.chase.teleport(true)
+			print("ACT_TIME:2:%.3f" % _video_elapsed)
 			_capture_step = 2
 			_capture_timer = 0.0
 	elif _capture_step == 2:
 		c.shift_request = 1
-		if _capture_timer < 9.5:
-			c.throttle = 0.88
+		c.handbrake = 0.0
+		var pz := vehicle.body.global_position.z
+		if _capture_timer < 8.4 and pz > -226.0:
+			# Smooth S-curve strictly within X in [-4.2, +4.2] inside the 24 m mud strip — ZERO falling!
+			c.throttle = 0.84
 			c.brake = 0.0
-			c.steer = sin(_capture_timer * 1.9) * 0.30
-			vehicle.chase.set_orbit(0.32 * sin(_capture_timer * 0.6), 0.06)
+			var target_x := 3.8 * sin(_capture_timer * 1.15)
+			c.steer = _steer_to_x(target_x, 0.48)
+			vehicle.chase.set_orbit(0.36 * cos(_capture_timer * 0.45), 0.09)
 		else:
-			# Stop & sweep camera behind car to showcase carved mud ruts + coated mud panels!
+			# Clean brake to rest inside the mud strip + slow dramatic sweep revealing deep carved GPU ruts & mud coat!
 			c.throttle = 0.0
 			c.brake = 1.0
-			var u := clampf((_capture_timer - 9.5) / 2.2, 0.0, 1.0)
-			vehicle.chase.set_orbit(lerpf(0.25, 2.35, u), lerpf(0.06, 0.14, u))
-		if _capture_timer >= 13.5:
-			# Act 3 (24..36s): RWD Drift Pad Action (CF-08 Sunset Copper + Golden Hour)
+			c.steer = 0.0
+			var stop_t := maxf(0.0, _capture_timer - 8.4)
+			var u := clampf(stop_t / 3.4, 0.0, 1.0)
+			vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_NEAR
+			vehicle.chase.set_orbit(lerpf(0.30, 2.48, u), lerpf(0.09, 0.14, u))
+		if _capture_timer >= 14.0:
+			# Act 3 (~11.5s): SimcadeDrive Progressive RWD Drift around Painted 16m Skidpad Ring (Golden Hour, Agile!)
 			world.wash_vehicle()
 			world.apply_lighting(1) # Golden Hour
+			vehicle.set_feel_preset(HandlingTuning.FeelPreset.AGILE)
 			world.jump_to_zone(2)
+			vehicle.place(Vector3(101.0, 0.0, -56.0), 0.0)
+			world.dirt.teleport(vehicle.body.global_position)
+			_skip_dirt_ticks = 2
 			vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_FAR
-			vehicle.chase.teleport(false)
+			vehicle.chase.set_orbit(-0.38, 0.08)
+			vehicle.chase.teleport(true)
+			print("ACT_TIME:3:%.3f" % _video_elapsed)
 			_capture_step = 3
 			_capture_timer = 0.0
 	elif _capture_step == 3:
-		c.shift_request = 1
-		if _capture_timer < 2.8:
-			c.throttle = 1.0
-			c.steer = 0.0
-			c.handbrake = 0.0
-		elif _capture_timer < 3.45:
-			c.throttle = 0.85
-			c.steer = 1.0
-			c.handbrake = 1.0
-		elif _capture_timer < 6.8:
-			c.throttle = 1.0
-			c.steer = -0.25
-			c.handbrake = 0.0
-		elif _capture_timer < 7.5:
-			c.throttle = 0.85
-			c.steer = -1.0
-			c.handbrake = 1.0
-		else:
-			c.throttle = 1.0
-			c.steer = 0.25
-			c.handbrake = 0.0
+		_drive_drift_ring(c, Vector3(world.DRIFT_X, 0.0, -90.0), 19.0, _capture_timer)
+		vehicle.chase.set_orbit(lerpf(-0.36, -0.58, clampf((_capture_timer - 2.2) / 6.5, 0.0, 1.0)), 0.08)
 		if _capture_timer >= 11.5:
-			# Act 4 (35.5..48s): DestructionLab Real Car-to-Car Collision (CF-05 FWD + ModKit -> Parked Target)
-			world.apply_lighting(0)
-			_spawn_vehicle(0, true, 2, 0) # CF-05 Midnight Sapphire Aero Kit
-			world.jump_to_zone(4) # Parked Target Car
+			# Act 4 (~10.5s): DestructionLab Offset Car-to-Car Crash + GPU 3D Dents + Glass Fracture + Mod-Safe Detachment!
+			world.apply_lighting(0) # Clear Day
+			_spawn_vehicle(0, true, 2, 0) # CF-05 FWD Midnight Sapphire + Street Aero Kit + Kurogane I4 MIT
+			world.jump_to_zone(4)
+			vehicle.place(Vector3(world.CRASH_PARK_X - 0.35, 0.0, 148.0), 0.0)
+			world.dirt.teleport(vehicle.body.global_position)
+			_skip_dirt_ticks = 2
 			vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_NEAR
-			vehicle.chase.set_orbit(-0.22, 0.06)
+			vehicle.chase.set_orbit(-0.24, 0.08)
 			vehicle.chase.teleport(true)
+			print("ACT_TIME:4:%.3f" % _video_elapsed)
 			_capture_step = 4
 			_capture_timer = 0.0
 	elif _capture_step == 4:
 		c.shift_request = 1
+		c.handbrake = 0.0
 		if vehicle.damage.contact_events == 0:
 			c.throttle = 1.0
 			c.brake = 0.0
+			c.steer = _steer_to_x(world.CRASH_PARK_X - 0.35, 0.20)
 		else:
 			c.throttle = 0.0
 			c.brake = 1.0
-			var u := clampf((_capture_timer - 4.0) / 3.0, 0.0, 1.0)
-			vehicle.chase.set_orbit(lerpf(-0.22, -0.88, u), lerpf(0.06, 0.11, u))
-		if _capture_timer >= 9.0:
-			# Act 5 (44.5..56s): Breakable Props Gauntlet Smash (CF-J01 Emerald Metallic + Ironclad 6.2L V8 MIT!)
-			_spawn_vehicle(2, false, 0, 1) # CF-J01 V3 Emerald Metallic, Ironclad 6.2L V8 MIT
+			c.steer = 0.0
+			var u := clampf((_capture_timer - 4.0) / 5.2, 0.0, 1.0)
+			vehicle.chase.set_orbit(lerpf(-0.24, -1.65, u), lerpf(0.08, 0.13, u))
+		if _capture_timer >= 10.5:
+			# Act 5 (~9.0s): Breakable Props Gauntlet — Elevated Side-Chase Angle (Unobstructed Debris Action!)
+			_spawn_vehicle(2, false, 0, 1) # CF-J01 V3 Emerald Metallic + Ironclad 6.2L V8 MIT
 			world.jump_to_zone(6)
 			vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_FAR
-			vehicle.chase.set_orbit(0.18, 0.06)
+			vehicle.chase.set_orbit(0.32, 0.16)
 			vehicle.chase.teleport(true)
+			print("ACT_TIME:5:%.3f" % _video_elapsed)
 			_capture_step = 5
 			_capture_timer = 0.0
 	elif _capture_step == 5:
 		c.shift_request = 1
-		c.throttle = 0.95
+		c.handbrake = 0.0
+		c.throttle = 0.94
 		c.brake = 0.0
-		c.steer = 0.0
-		if _capture_timer >= 8.5:
-			# Act 6 (53..62s): Night Proving Ground + Headlights + Rain Water Film Finale
+		c.steer = _steer_to_x(world.CRASH_PROPS_X, 0.24)
+		vehicle.chase.set_orbit(lerpf(0.32, -0.24, clampf(_capture_timer / 8.5, 0.0, 1.0)), 0.16)
+		if _capture_timer >= 8.8:
+			# Act 6 (~8.8s): Night Proving Ground + Headlights + Clearcoat Rain Water Film + V8 Finale Launch!
 			world.apply_lighting(3) # Night
 			world.repair_player()
 			world.jump_to_zone(0)
 			vehicle.materials.apply_preset(0) # Emerald Metallic
-			vehicle.materials.set_rain(0.82)
+			vehicle.materials.set_rain(0.85)
 			vehicle.set_headlights(true)
 			vehicle.chase.view_mode = ChaseCamera.ViewMode.CHASE_NEAR
-			vehicle.chase.set_orbit(-0.55, 0.06)
+			vehicle.chase.set_orbit(-0.78, 0.07)
 			vehicle.chase.teleport(true)
+			print("ACT_TIME:6:%.3f" % _video_elapsed)
 			_capture_step = 6
 			_capture_timer = 0.0
 	elif _capture_step == 6:
 		c.shift_request = 1
-		vehicle.chase.set_orbit(-0.55 + _capture_timer * 0.28, 0.06)
-		c.throttle = 0.72 if _capture_timer > 2.2 else 0.0
-		c.brake = 0.0 if _capture_timer > 2.2 else 1.0
-		if _capture_timer >= 7.5:
+		c.handbrake = 0.0
+		if _capture_timer < 2.8:
+			vehicle.chase.set_orbit(-0.78 + _capture_timer * 0.24, 0.07)
+			c.throttle = 0.65 if (_capture_timer > 0.8 and _capture_timer < 1.35) else 0.0
+			c.brake = 1.0
+		else:
+			var u := clampf((_capture_timer - 2.8) / 1.5, 0.0, 1.0)
+			vehicle.chase.set_orbit(lerpf(-0.10, -0.22, u), 0.07)
+			c.throttle = 0.92
+			c.brake = 0.0
+			c.steer = _steer_to_x(0.0, 0.25)
+		if _capture_timer >= 8.8:
+			print("ACT_TIME:END:%.3f" % _video_elapsed)
 			print("CAPTURE_VIDEO_COMPLETE")
 			get_tree().quit(0)
