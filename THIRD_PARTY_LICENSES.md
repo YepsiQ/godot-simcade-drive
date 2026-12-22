@@ -18,6 +18,8 @@ This repository also bundles carefully vetted, redistribution-safe third-party c
 - **License:** MIT License
 - **Redistribution Status:** Verified commercial and open-source redistribution allowed (`bank_tier = "production_licensed"`, `commercial_redistribution = true`). No proprietary or non-redistributable commercial sample libraries are included.
 
+**Upstream MIT notices:** [engine-sim](addons/simcade_audio/LICENSE.engine-sim.txt) and [Xanetis edition](addons/simcade_audio/LICENSE.xanetis.txt).
+
 ---
 
 ## 2. PBR Surface Textures (`addons/simcade_dirt/textures/`)
