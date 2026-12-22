@@ -1,0 +1,44 @@
+name: SimcadeDrive CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  hygiene-and-physics-tests:
+    name: Hygiene & Headless Physics Suite
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Repository hygiene & license checks
+        run: |
+          test -f LICENSE
+          test -f addons/simcade_drive/LICENSE
+          test -f addons/simcade_drive/plugin.cfg
+          ! find . -not -path './.git/*' \( -name 'Thumbs.db' -o -name '.DS_Store' -o -name '__MACOSX' \) | grep -q .
+          ! grep -rnE "C:\\\\Users\\\\|C:/Users/|/home/[^/]+/" addons/ demo/ examples/ tests/ docs/ README.md
+
+      - name: Download Godot 4.7.2-stable (headless Linux)
+        run: |
+          GODOT_VER="4.7.2-stable"
+          URL="https://github.com/godotengine/godot/releases/download/${GODOT_VER}/Godot_v${GODOT_VER}_linux.x86_64.zip"
+          curl -fSL "$URL" -o godot.zip
+          unzip -q godot.zip
+          mv "Godot_v${GODOT_VER}_linux.x86_64" ./godot
+          chmod +x ./godot
+          ./godot --version
+
+      - name: Import project & validate addon parsing
+        run: |
+          ./godot --headless --path . --import --quit
+
+      - name: Run headless 120 Hz physics test suite
+        run: |
+          ./godot --headless --fixed-fps 120 --path . --script res://tests/test_core_physics.gd
+          ./godot --headless --fixed-fps 120 --path . --script res://tests/test_drivetrain_and_drift.gd
+          ./godot --headless --fixed-fps 120 --path . --script res://tests/test_collision_and_rollover.gd
+          ./godot --headless --fixed-fps 120 --path . --script res://tests/test_surfaces_input_compat.gd

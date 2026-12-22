@@ -1,29 +1,43 @@
 class_name CollisionGuard
 extends RefCounted
+## Angular 3-zone wall collision handler, seam guard, and tunable rollover protection.
+##
+## Evaluates impacts inside _integrate_forces() using pre-step velocity and
+## horizontal contact normals to avoid pinball bounces while preserving heavy,
+## readable impact response and genuine mass ratios against moving RigidBody3D targets.
 
 const Tuning = preload("advanced_overrides.gd")
 const Data = preload("vehicle_telemetry.gd")
 const Profile = preload("vehicle_profile.gd")
 
-enum Zone { SCRAPE, OBLIQUE, FRONTAL, VEHICLE }
+enum Zone {
+	SCRAPE,
+	OBLIQUE,
+	FRONTAL,
+	VEHICLE,
+}
 
-# Olay başına yeni bir kayıt. Hızlar m/s, normal ve hız farkı dünya uzayında.
+
+## Impact event payload emitted by [signal SimcadeBody.impact_occurred].
+## Planar speeds are in m/s; normal and delta_v are in world space.
 class Impact:
-	var zone: Zone
-	var normal: Vector3
-	var angle_deg: float
-	var speed_before: float
-	var speed_after: float
-	var delta_v: Vector3
-	var hard: bool
+	var zone: Zone = Zone.SCRAPE
+	var normal: Vector3 = Vector3.ZERO
+	var angle_deg: float = 0.0
+	var speed_before: float = 0.0
+	var speed_after: float = 0.0
+	var delta_v: Vector3 = Vector3.ZERO
+	var hard: bool = false
 
-var _normal: Vector3
+
+var _normal: Vector3 = Vector3.ZERO
 var _grace: float = 0.0
 var _protection: float = 0.0
 var _scraping: bool = false
 var _lift: float = 0.0
 var _tumbling: bool = false
 var _trip_guard: float = 0.0
+
 
 func step(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data, tune: Tuning, profile: Profile) -> Impact:
 	var dt := state.step
@@ -36,11 +50,12 @@ func step(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data, tune: Tunin
 		if not _tumbling:
 			_seam_guard(state, pre, data, false)
 		return null
+
 	var normal := Vector3.ZERO
 	var dynamic := false
 	var flat := false
 	var best := -INF
-	# Jolt temas normallerini dünya eksenlerinde bildirir. Aynı manifoldu tek kez çöz.
+	# Jolt reports contact normals in world axes. Resolve the dominant manifold once.
 	for i: int in contacts:
 		var n := state.get_contact_local_normal(i)
 		if absf(n.y) >= 0.7071:
@@ -48,15 +63,18 @@ func step(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data, tune: Tunin
 			continue
 		n = n.slide(Vector3.UP).normalized()
 		var other := state.get_contact_collider_object(i)
-		var moving := other is RigidBody3D and not (other as RigidBody3D).freeze
+		var moving := other is RigidBody3D and (
+			not (other as RigidBody3D).freeze
+			or other.has_meta("simcade_breakable")
+		)
 		var closing := (state.linear_velocity - pre).dot(n) if moving else -pre.dot(n)
 		if closing > best:
 			normal = n
 			best = closing
 			dynamic = moving
+
 	var impact: Impact
 	if normal != Vector3.ZERO:
-		# Sıyırmadan sonra arka köşenin aynı yüzeye hafif dönüşü yeni darbe sayılmaz.
 		var rebound := _protection > 0.0 and best < 3.0
 		var repeat := (_grace > 0.0 or rebound) and _normal.dot(normal) > 0.94
 		if not repeat and best > 0.8:
@@ -64,7 +82,7 @@ func step(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data, tune: Tunin
 			impact.normal = normal
 			impact.speed_before = pre.slide(Vector3.UP).length()
 			if dynamic:
-				# Araçlar arasındaki doğrusal momentumu ve kütle oranını Jolt çözer.
+				# Jolt preserves linear momentum and mass ratios between dynamic rigid bodies.
 				impact.zone = Zone.VEHICLE
 				impact.angle_deg = rad_to_deg(asin(clampf(absf(normal.dot(state.transform.basis.z)), 0.0, 1.0)))
 			else:
@@ -82,13 +100,14 @@ func step(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data, tune: Tunin
 		if not dynamic or best > 0.8:
 			_normal = normal
 			_grace = 0.10
+
 	if not dynamic and _lift <= 0.0 and not _tumbling:
 		_seam_guard(state, pre, data, flat)
 	if _protection > 0.0:
 		_stabilize(state, tune, impact)
 	return impact
 
-# Yalnız darbenin ilk temasında, şasi eksenlerinde yük boşalması.
+
 func _unload(state: PhysicsDirectBodyState3D, pre: Vector3, hit: Impact, profile: Profile) -> void:
 	var axes := state.transform.basis
 	var side := hit.delta_v.dot(axes.x)
@@ -113,8 +132,14 @@ func _unload(state: PhysicsDirectBodyState3D, pre: Vector3, hit: Impact, profile
 	velocity.y = minf(vertical, pre.y + 1.5)
 	state.linear_velocity = velocity
 
-func _check_terrain(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data,
-		profile: Profile, tune: Tuning) -> void:
+
+func _check_terrain(
+	state: PhysicsDirectBodyState3D,
+	pre: Vector3,
+	data: Data,
+	profile: Profile,
+	tune: Tuning,
+) -> void:
 	var axes := state.transform.basis
 	var up := axes.y
 	_trip_guard = maxf(_trip_guard - state.step, 0.0)
@@ -130,7 +155,7 @@ func _check_terrain(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data,
 			slope = minf(slope, wheel.normal.y)
 	if not _tumbling:
 		if absf(trip) > 3.0 and up.y > 0.75:
-			# Simetrik rampada iki tarafın geliş hızları birbirini götürür.
+			# Symmetric ramps cancel left and right trip projections.
 			if data.speed_kmh >= profile.rollover_trip_kmh and slope <= cos(deg_to_rad(profile.rollover_trip_deg)):
 				_tumbling = true
 				state.angular_velocity += axes.z * clampf(trip * 0.42, -7.0, 7.0)
@@ -138,7 +163,6 @@ func _check_terrain(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data,
 				_trip_guard = 0.28
 				_protection = tune.damping_seconds
 		if pre.y < -profile.rollover_landing_mps and up.y < cos(deg_to_rad(profile.rollover_landing_deg)):
-			# İniş sırasında teker veya gövde gerçekten yere değmiş olmalı.
 			if supported > 0:
 				_tumbling = true
 			for i: int in state.get_contact_count():
@@ -157,16 +181,16 @@ func _check_terrain(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data,
 		v.y = minf(v.y, 2.3)
 		state.linear_velocity = v
 	elif supported > 0 and up.y < 0.90:
-		# Koruma olağan virajlarda yalnız devrilme riski oluştuğunda devreye girer.
 		var tilt := state.angular_velocity.slide(Vector3.UP)
 		state.angular_velocity += (up.cross(Vector3.UP) * 62.0 - tilt * 9.0) * state.step
+
 
 func _wall_hit(state: PhysicsDirectBodyState3D, pre: Vector3, hit: Impact, tune: Tuning) -> void:
 	var n := hit.normal
 	var incoming := -pre.dot(n)
 	var tangent := pre.slide(Vector3.UP).slide(n)
 	var speed := hit.speed_before
-	var angle := rad_to_deg(asin(clampf(incoming / speed, 0.0, 1.0)))
+	var angle := rad_to_deg(asin(clampf(incoming / maxf(0.001, speed), 0.0, 1.0)))
 	hit.angle_deg = angle
 	var outward := incoming * tune.scrape_restitution
 	if angle < 22.0:
@@ -186,8 +210,8 @@ func _wall_hit(state: PhysicsDirectBodyState3D, pre: Vector3, hit: Impact, tune:
 	result.y = minf(state.linear_velocity.y, pre.y + 1.5)
 	state.linear_velocity = result
 
+
 func _rub(state: PhysicsDirectBodyState3D, pre: Vector3, n: Vector3, tune: Tuning) -> void:
-	# Sürtünme temas süresine bağlı. Ek yerinde ikinci bir sekme üretme.
 	var v := state.linear_velocity
 	var tangent := v.slide(Vector3.UP).slide(n)
 	var drag := tune.wall_friction * (14.0 + 0.65 * tangent.length())
@@ -195,9 +219,9 @@ func _rub(state: PhysicsDirectBodyState3D, pre: Vector3, n: Vector3, tune: Tunin
 	var out := clampf(v.dot(n), 0.0, maxf(0.35, pre.dot(n)))
 	state.linear_velocity = tangent + n * out + Vector3.UP * minf(v.y, pre.y + 1.5)
 
+
 func _seam_guard(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data, flat: bool) -> void:
-	# Önceki adımda düz zeminde yuvarlanan araçta tek adımlık yukarı darbeyi süz.
-	# Rampa, uçuş ve inişte yayların doğal tepkisine dokunma.
+	# Filter single-tick upward spikes on flat ground seams without touching jumps or ramps.
 	var v := state.linear_velocity
 	if absf(pre.y) > 0.45 or v.y - pre.y < 0.65:
 		return
@@ -205,18 +229,18 @@ func _seam_guard(state: PhysicsDirectBodyState3D, pre: Vector3, data: Data, flat
 	for wheel: Data.Wheel in data.wheels:
 		if wheel.grounded and wheel.normal.y > 0.998:
 			supports += 1
-	# Tekerlek sorguları da gövdeye doğrudan temas olmadan ek yerini geçebilir.
 	if supports == 4 or (flat and supports >= 3):
 		v.y = pre.y + 0.25
 		state.linear_velocity = v
 
+
 func _stabilize(state: PhysicsDirectBodyState3D, tune: Tuning, hit: Impact) -> void:
 	var up := state.transform.basis.y
 	var omega := state.angular_velocity
-	var weight := _protection / tune.damping_seconds
+	var weight := _protection / maxf(0.01, tune.damping_seconds)
 	var limit := tune.max_impact_yaw
 	if hit != null and hit.zone == Zone.VEHICLE and hit.normal.dot(state.transform.basis.z) < 0.4:
-		limit *= 0.65 # Yandan veya arkadan alınan darbe.
+		limit *= 0.65
 	var yaw := clampf(omega.y, -limit, limit) * exp(-5.5 * weight * state.step)
 	if _scraping and _grace > 0.0:
 		var nose := -state.transform.basis.z.slide(Vector3.UP).normalized()
@@ -228,7 +252,6 @@ func _stabilize(state: PhysicsDirectBodyState3D, tune: Tuning, hit: Impact) -> v
 	if _tumbling:
 		state.angular_velocity = tilt.limit_length(10.0) + Vector3.UP * yaw
 		return
-	# İlk yük boşalmasından sonra dikliğe dönüş kademeli olarak devreye girer.
 	tilt = tilt.limit_length(2.2)
 	var settle := 1.0 - smoothstep(0.0, 0.17, _lift)
 	tilt *= exp(-lerpf(2.0, 10.0, settle) * weight * state.step)

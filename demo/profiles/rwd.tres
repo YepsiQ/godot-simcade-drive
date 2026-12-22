@@ -1,16 +1,83 @@
-[gd_resource type="Resource" script_class="VehicleProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="VehicleProfile" load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://addons/simcade_drive/vehicle_profile.gd" id="1"]
+[ext_resource type="Script" path="res://addons/simcade_drive/vehicle_profile.gd" id="1_profile"]
+[ext_resource type="Script" path="res://addons/simcade_drive/suspension_tuning.gd" id="2_susp"]
+[ext_resource type="Script" path="res://addons/simcade_drive/handling.gd" id="3_hand"]
+[ext_resource type="Script" path="res://addons/simcade_drive/drift_tuning.gd" id="4_drift"]
+[ext_resource type="Script" path="res://addons/simcade_drive/motor_tuning.gd" id="5_motor"]
+
+[sub_resource type="Resource" id="SubResource_susp"]
+script = ExtResource("2_susp")
+front_frequency_hz = 1.84
+rear_frequency_hz = 1.94
+travel_m = 0.21
+bump_low_ratio = 0.44
+bump_high_ratio = 0.16
+rebound_low_ratio = 0.76
+rebound_high_ratio = 0.32
+front_anti_roll = 0.32
+rear_anti_roll = 0.28
+
+[sub_resource type="Resource" id="SubResource_hand"]
+script = ExtResource("3_hand")
+rise = 9.5
+unwind = 11.0
+speed_gain = 0.90
+front_grip = 0.96
+rear_grip = 0.89
+peak_deg = 6.10
+slide = 0.89
+falloff_deg = 17.5
+
+[sub_resource type="Resource" id="SubResource_drift"]
+script = ExtResource("4_drift")
+hand_force = 0.66
+power_share = 0.94
+slide_grip = 0.98
+recovery = 0.38
+rack_gain = 0.56
+transition = 1.18
+
+[sub_resource type="Resource" id="SubResource_motor"]
+script = ExtResource("5_motor")
+midrange = 0.58
+response = 0.050
+engine_brake = 0.22
+rolling = 0.80
+air_drag = 0.84
+shift_time = 0.135
+differential = 0.54
+gear_hold = 0.82
+scrub_relief = 0.30
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("1_profile")
+display_name = "Sport RWD Coupe"
+mass_kg = 1320.0
 drive_type = 1
-mass_kg = 1390.0
 power_hp = 340.0
-top_speed_kmh = 260.0
-grip = 1.14
-balance = 0.51
-stability = 0.64
+top_speed_kmh = 264.0
+grip = 1.22
+balance = 0.56
+stability = 0.66
 responsiveness = 0.82
-drift_ability = 0.92
-downforce_kg_at_200 = 45.0
+drift_ability = 0.84
+downforce_kg_at_200 = 42.0
+wheelbase_m = 2.64
+front_track_m = 1.64
+rear_track_m = 1.66
+front_wheel_radius_m = 0.34
+rear_wheel_radius_m = 0.34
+front_weight_distribution = 0.52
+cg_height_m = 0.38
+hull_size_m = Vector3(1.86, 1.30, 4.46)
+redline_rpm = 7500.0
+gear_ratios = PackedFloat32Array(3.48, 2.24, 1.58, 1.21, 0.98, 0.81)
+final_drive = 3.92
+max_steer_lock_deg = 42.0
+brake_strength = 0.94
+brake_bias_front = 0.60
+suspension = SubResource("SubResource_susp")
+handling = SubResource("SubResource_hand")
+drift = SubResource("SubResource_drift")
+powertrain = SubResource("SubResource_motor")

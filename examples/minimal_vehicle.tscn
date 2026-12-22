@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://examples/minimal_vehicle.gd" id="1_minimal"]
+
+[sub_resource type="WorldBoundaryShape3D" id="FloorShape"]
+
+[sub_resource type="PlaneMesh" id="FloorMesh"]
+size = Vector2(400, 400)
+
+[sub_resource type="StandardMaterial3D" id="FloorMat"]
+albedo_color = Color(0.28, 0.32, 0.36, 1)
+roughness = 0.85
+
+[node name="MinimalVehicleExample" type="Node3D"]
+script = ExtResource("1_minimal")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-45, 35, 0)
+shadow_enabled = true
+
+[node name="Floor" type="StaticBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+
+[node name="Collision" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("FloorShape")
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("FloorMesh")
+material_override = SubResource("FloorMat")

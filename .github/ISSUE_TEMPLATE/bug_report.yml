@@ -1,0 +1,57 @@
+name: Bug Report
+description: Report a physics bug, regression, or editor integration issue in SimcadeDrive.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting an issue! Please include enough detail so we can reproduce it cleanly.
+  - type: input
+    id: godot_version
+    attributes:
+      label: Godot Version
+      description: Exact Godot version (e.g. 4.8-stable, 4.7.2-stable)
+      placeholder: "4.8-stable"
+    validations:
+      required: true
+  - type: input
+    id: addon_version
+    attributes:
+      label: SimcadeDrive Version
+      placeholder: "v2.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: setup_check
+    attributes:
+      label: Project Physics Settings
+      description: Did "Project -> Tools -> Check SimcadeDrive Setup" pass?
+      options:
+        - Yes (Jolt Physics, 120 Hz, Physics Interpolation ON)
+        - No / Custom physics tick rate or engine
+        - Did not run setup check
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: Clear description of what happened versus what you expected.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Select RWD profile in demo / attach SimcadeBody...
+        2. Accelerate to 120 km/h and...
+        3. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Console Output / Telemetry
+      description: Paste any Godot errors, warnings, or telemetry readings.
+      render: text

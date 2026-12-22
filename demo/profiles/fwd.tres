@@ -1,16 +1,83 @@
-[gd_resource type="Resource" script_class="VehicleProfile" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="VehicleProfile" load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://addons/simcade_drive/vehicle_profile.gd" id="1"]
+[ext_resource type="Script" path="res://addons/simcade_drive/vehicle_profile.gd" id="1_profile"]
+[ext_resource type="Script" path="res://addons/simcade_drive/suspension_tuning.gd" id="2_susp"]
+[ext_resource type="Script" path="res://addons/simcade_drive/handling.gd" id="3_hand"]
+[ext_resource type="Script" path="res://addons/simcade_drive/drift_tuning.gd" id="4_drift"]
+[ext_resource type="Script" path="res://addons/simcade_drive/motor_tuning.gd" id="5_motor"]
+
+[sub_resource type="Resource" id="SubResource_susp"]
+script = ExtResource("2_susp")
+front_frequency_hz = 1.85
+rear_frequency_hz = 1.98
+travel_m = 0.21
+bump_low_ratio = 0.44
+bump_high_ratio = 0.16
+rebound_low_ratio = 0.74
+rebound_high_ratio = 0.30
+front_anti_roll = 0.30
+rear_anti_roll = 0.34
+
+[sub_resource type="Resource" id="SubResource_hand"]
+script = ExtResource("3_hand")
+rise = 10.5
+unwind = 12.0
+speed_gain = 0.86
+front_grip = 0.96
+rear_grip = 0.90
+peak_deg = 6.20
+slide = 0.90
+falloff_deg = 18.5
+
+[sub_resource type="Resource" id="SubResource_drift"]
+script = ExtResource("4_drift")
+hand_force = 0.72
+power_share = 0.78
+slide_grip = 1.00
+recovery = 0.36
+rack_gain = 0.48
+transition = 1.15
+
+[sub_resource type="Resource" id="SubResource_motor"]
+script = ExtResource("5_motor")
+midrange = 0.62
+response = 0.050
+engine_brake = 0.20
+rolling = 0.78
+air_drag = 0.82
+shift_time = 0.145
+differential = 0.38
+gear_hold = 0.75
+scrub_relief = 0.28
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("1_profile")
+display_name = "Compact FWD Hatch"
+mass_kg = 1080.0
 drive_type = 0
-mass_kg = 1120.0
-power_hp = 115.0
-top_speed_kmh = 185.0
-grip = 1.02
-balance = 0.40
-stability = 0.75
-responsiveness = 0.60
-drift_ability = 0.46
-downforce_kg_at_200 = 12.0
+power_hp = 135.0
+top_speed_kmh = 198.0
+grip = 1.12
+balance = 0.52
+stability = 0.74
+responsiveness = 0.68
+drift_ability = 0.50
+downforce_kg_at_200 = 10.0
+wheelbase_m = 2.52
+front_track_m = 1.56
+rear_track_m = 1.56
+front_wheel_radius_m = 0.32
+rear_wheel_radius_m = 0.32
+front_weight_distribution = 0.59
+cg_height_m = 0.42
+hull_size_m = Vector3(1.78, 1.38, 4.10)
+redline_rpm = 6800.0
+gear_ratios = PackedFloat32Array(3.45, 2.12, 1.52, 1.18, 0.96, 0.80)
+final_drive = 4.18
+max_steer_lock_deg = 41.0
+brake_strength = 0.90
+brake_bias_front = 0.65
+suspension = SubResource("SubResource_susp")
+handling = SubResource("SubResource_hand")
+drift = SubResource("SubResource_drift")
+powertrain = SubResource("SubResource_motor")

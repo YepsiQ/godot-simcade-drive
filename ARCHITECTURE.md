@@ -1,88 +1,98 @@
-# SimcadeDrive — Mimari ve Matematiksel Anayasa (v1.0)
+# SimcadeDrive — Architecture & Physics Reference (v2.0)
 
-**Lisans:** MIT  
-**Hedef Motor:** Godot 4.7+ (Yerleşik Jolt Physics 3D)  
-**Dil:** Katı tipli (statically typed) GDScript (`addons/simcade_drive/`)  
-
----
-
-## 1. Tasarım Kimliği ve Hedef Sürüş Hissi
-
-SimcadeDrive, grafik, kamera, ses ve haritadan **%100 bağımsız**, açık kaynaklı bir Arcade-Simcade araç fiziği çekirdeğidir.
-
-- **Yol Tutuşu ve Tatlı Zorluk:** Viraja fazla hızlı girildiğinde aracın kütlesi dışa itmeli; gaz kesme, kısa fren (trail-braking) ve doğru çizgi her zaman en hızlı yol olmalı.
-- **Ağırlık ve Süspansiyon Canlılığı:** Fiziksel gövde stabil kalırken, görsel kasa ve tekerlekler frende burun dalması (dive), gazda arkaya oturma (squat), virajda belirgin yatış (roll) ve tümsek/darbe sarsıntısını doyurucu biçimde hissettirmeli.
-- **Darbe Hissi ve Akış Koruması:** Çarpışmalar gerçek kütleyle ağır ve tok hissettirmeli ama tek bir kaza oyuncuyu pinball gibi fırlatmamalı veya hızı sıfırlayıp yarıştan koparmamalı.
-- **Birincil Girdi:** Dijital klavye (`0/1` aç/kapa tuşlar) ile kutudan çıktığı gibi akıcı, yüksek beceri tavanlı sürüş; gamepad ve direksiyon aynı çekirdekte ölçeklenir.
+**License:** MIT  
+**Target Engine:** Godot 4.7+ (verified on Godot 4.7.2-stable and Godot 4.8-stable, built-in Jolt Physics 3D)  
+**Language:** Statically typed GDScript (`addons/simcade_drive/`)
 
 ---
 
-## 2. Temel Motor ve Jolt Physics Kararları
+## 1. Design Identity & Core Principles
 
-Godot'un yerleşik `VehicleBody3D` / `VehicleWheel3D` düğümleri kesin olarak kullanılmaz.
+SimcadeDrive is a **zero-dependency** simcade vehicle physics core designed to feel responsive on digital keyboards out of the box while scaling naturally to analog gamepads and steering wheels.
 
-- **Fizik Gövdesi:** Dinamik `RigidBody3D`, `custom_integrator = false`, `continuous_cd = true`, `center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM`, `linear_damp = 0.0`, `angular_damp = 0.0`.
-- **Zamanlama:** `physics_ticks_per_second = 120` ($\Delta t = 8.33\text{ ms}$) + **3D Physics Interpolation = ON** (`physics_jitter_fix = 0`). Kamera ve görsel katman `get_global_transform_interpolated()` kullanır; ışınlama/reset sonrası `reset_physics_interpolation()` çağrılır.
-- **Zorunlu Jolt Proje Ayarları:**
+- **Authentic Cornering & Weight Transfer:** Entering a corner too fast pushes mass wide; trail braking, throttle modulation, and clean lines are rewarded over rails-style arcade steering.
+- **Alive Suspension & Readable Body Motion:** The rigid body stays stable and predictable while the 5-ray digressive suspension and decoupled visual body solver convey brake dive, acceleration squat, corner roll, kerb impacts, and jumps.
+- **Controlled Collision Response (`CollisionGuard`):** Wall scrapes preserve momentum and align cleanly, oblique hits shed energy with a heavy feel, and head-on impacts stop squarely without pinball launches—while preserving genuine mass ratios against dynamic `RigidBody3D` targets.
+- **Zero Core Dependencies:** Core scripts in `addons/simcade_drive/` never reference `Input`, `Camera3D`, `AudioStreamPlayer3D`, `GPUParticles3D`, or `MeshInstance3D`. Optional presentation, camera, surface, and input modules live in cleanly separated subfolders.
+
+---
+
+## 2. Rigid Body, Timing & Jolt Physics Settings
+
+Godot's built-in `VehicleBody3D` / `VehicleWheel3D` nodes are not used.
+
+- **Physics Body (`SimcadeBody`):** Dynamic `RigidBody3D` with `custom_integrator = false`, `continuous_cd = true`, `can_sleep = false`, `center_of_mass_mode = CENTER_OF_MASS_MODE_CUSTOM`, `linear_damp = 0.0`, `angular_damp = 0.0`.
+- **Simulation Cadence:** `physics_ticks_per_second = 120` (dt = 8.33 ms) with **Physics Interpolation ON** (`physics_jitter_fix = 0.0`). Cameras and visuals read `get_global_transform_interpolated()`, and teleports call `reset_physics_interpolation()`.
+- **Recommended Jolt Settings:**
   - `physics/3d/physics_engine = "Jolt Physics"`
-  - `simulation/use_enhanced_internal_edge_removal = true`
-  - `queries/use_enhanced_internal_edge_removal = true` *(Varsayılan `false`, mutlaka açılmalı)*
-  - `motion_queries/use_enhanced_internal_edge_removal = true`
-  - `simulation/velocity_steps = 10`, `simulation/position_steps = 4`
-- **Harita ve Şasi Topolojisi:**
-  - Jolt'un iç kenar temizliği yalnızca **aynı `StaticBody3D` içindeki** kaynaklanmış (welded) kenarlarda çalışır; test pisti ve yol blokları sektör başına tek `StaticBody3D` altında birleştirilir. Bariyer kalınlığı $\ge 0.45\text{ m}$ olur.
-  - Araç çarpıştırıcısı keskin köşeli kutu değil, ön/arka tampon altları $20^\circ$ pahlı ve köşeleri yuvarlatılmış tek bir **`ConvexPolygonShape3D`** olur; `PhysicsMaterial` üzerinde `friction = 0.0`, `bounce = 0.0` ayarlanır (duvar sürtünmesini `CollisionGuard` yönetir).
+  - `physics/jolt_physics_3d/simulation/use_enhanced_internal_edge_removal = true`
+  - `physics/jolt_physics_3d/queries/use_enhanced_internal_edge_removal = true`
+  - `physics/jolt_physics_3d/motion_queries/use_enhanced_internal_edge_removal = true`
+  - `physics/jolt_physics_3d/simulation/velocity_steps = 10`, `position_steps = 4`
+- **Collision Hull:** Single bevelled `ConvexPolygonShape3D` with 20° lower bumper bevels and rounded corners, `PhysicsMaterial(friction = 0.0, bounce = 0.0)` so wall friction is governed deterministically by `CollisionGuard`.
+- **Track Topology:** Welded vertices under a single `StaticBody3D` allow Jolt's enhanced internal edge removal to eliminate ghost seam hits.
 
 ---
 
-## 3. Tekerlek Sorgusu, Süspansiyon ve Ayrık Görsel Şasi
+## 3. Suspension, Multi-Ray Contact & Surface Hooks
 
-- **Tekerlek Zemin Sorgusu (`IWheelProbe`):**
-  - Oyuncu ve yakın yarış araçları: 4× **`ShapeCast3D` (`SphereShape3D`, yarıçap $r \approx 0.85\,R_w$)** — kaldırım ve yol ek yerlerinde pürüzsüz yuvarlanma sağlar.
-  - Uzak AI / trafik LOD: Aynı arayüzü uygulayan tek `intersect_ray` modu.
-  - **Normal Filtresi:** Temas normali $\mathbf{n}_c$ ile şasi yukarı ekseni $\mathbf{u}$ arasında $\mathbf{n}_c \cdot \mathbf{u} < \cos(45^\circ)$ ise (duvar/dik kenar) süspansiyon kuvveti reddedilir.
-- **Frekans Tabanlı Süspansiyon:** Yay ($k$) ve amortisör ($c_{\text{bump}}, c_{\text{rebound}}$) köşe kütlesi, doğal frekans ($f_n \in [1.8, 2.8]\text{ Hz}$) ve asimetrik sönümleme ($\zeta_{\text{rebound}} \approx 1.5\text{–}1.8 \times \zeta_{\text{bump}}$) değerlerinden otomatik türetilir. Sıkışma $x > 0.85\,x_{\max}$ sonrası ilerici bump-stop ve aks bazlı Viraj Denge Çubuğu (ARB) eklenir.
-- **Sanal Yük Transferi & Roll-Center:** Fiziksel ağırlık merkezi devrilmeyi önlemek için alçak ($0.28\text{–}0.35\text{ m}$) tutulur; lastik kuvvetleri yükseltilmiş roll-center noktasına uygulanır. Trail-braking ve lift-off etkisinin kaybolmaması için lastik modeline giden $F_z$ değerine analitik sanal yük transferi eklenir.
-- **Ayrık Görsel Şasi (`VisualChassisSolver`):** Üstteki 3D araç gövdesi, fizik kutusundan ayrı olarak yerel ivmelerden ($a_{\text{lat}}, a_{\text{long}}$), vites darbesinden ve çarpışma şokundan beslenen **2. derece yay-sönüm osilatörleriyle** (`roll`, `pitch`, `heave`, `impact_shake`) sürülür.
-
----
-
-## 4. Simcade Lastik, Yarı-Kinematik Tekerlek ve Aktarma Organı
-
-Saf Pacejka ve Brush modelleri elenmiştir.
-
-- **4 Parametreli Analitik $C^1$ Kayma Eğrisi:** Tasarımcının doğrudan kontrol ettiği `peak_slip` ($\alpha_p \approx 7^\circ\text{–}11^\circ$), `peak_mu`, `slide_ratio` ($s \approx 0.75\text{–}0.88$) ve `falloff_width` ile tepede yumuşak platolu, ani spin üretmeyen ilerici tutuş kaybı.
-- **Kombine Kayma + Yanal Rezerv:** Normalize kayma elipsi (süper-elips $p \approx 2.4\text{–}2.5$) ve klavye tam gazda arka aksın anında kopmasını önleyen yanal rezerv tabanı ($r_{\text{lat}} \approx 0.30\text{–}0.40$; drift/el freninde $0$).
-- **Yük Duyarlılığı ve Kararlılık:** Üstel yük duyarlılığı ($\gamma$), düşük hız tekilliğini yok eden gevşeme uzunluğu (relaxation length) ve **`inverse_inertia_tensor` kullanan etkin atalet sürtünme sınırlayıcısı** (düşük hızda titreme ve yokuşta kayma sıfırlanır).
-- **Yarı-Kinematik Tekerlek ve Aktarma Organı:** Kayma oranı $\kappa$ birinci derece gecikmeli durum değişkeni olarak çözülür (120 Hz'de kaya gibi kararlı; ABS, TCS ve yokuşta durma temiz işler). Normalize motor tork eğrisi, yol hızı histerezisli otomatik şanzıman, tek parametreli **Tork Yanlılık Oranı (TBR) diferansiyeli** (FWD / RWD / AWD) ve karesel aero sürükleme/downforce ile 110 HP'den 650+ HP'ye kadar tek çekirdekle ölçeklenir.
+- **Five-Ray Tread Patch (`ContactMode.PATCH`, default):** Samples five rays arranged along a curved longitudinal tread footprint and gently crowned lateral shoulders. The highest valid support carries the wheel while incident normals are blended across the footprint, avoiding single-ray snagging on kerbs and seams.
+- **Legacy Sphere Cast (`ContactMode.SPHERE`):** Preserves the `v1.0` single `SphereShape3D` `ShapeCast3D` probe (radius 0.85 × wheel radius) for backwards compatibility or lightweight AI/traffic LOD.
+- **Normal Slope Filter:** Contacts with `normal.dot(up) < cos(45°)` are rejected so walls cannot trigger vertical spring kicks.
+- **Frequency-Based 4-Rate Digressive Suspension:**
+  - Wheel spring rates are derived automatically from axle mass share (`front_weight_distribution`) and natural frequencies (`front_frequency_hz`, `rear_frequency_hz`), guaranteeing exact static equilibrium at ride height.
+  - Four damping ratios (`bump_low`, `bump_high`, `rebound_low`, `rebound_high`) join continuously at a `0.22 m/s` knee velocity so sharp kerbs are absorbed without floaty body motion.
+  - Progressive quadratic bumpstop engages past `bumpstop_start` (default 74% travel) alongside rising compression damping.
+  - Clamped equal-and-opposite axle anti-roll bars transfer roll load without pulling unloaded inside tires negative.
+  - **Landing Damping:** Only genuine four-wheel airborne flight (`>= 50 ms`) followed by descent arms temporary extra compression damping for the first landing stroke.
+- **External Terrain & Surface Hooks:**
+  - `SimcadeBody.terrain_contact`: Optional per-wheel callback that can completely override ground contact (e.g., deformable terrain / heightfield systems).
+  - `SimcadeBody.surface_response`: Lightweight per-wheel callback (`SimcadeSurfaceSampler`) modifying `grip_scale`, `soil_drag`, `soil_softness`, and `surface_name` after built-in contact queries.
 
 ---
 
-## 5. Dijital Klavye (`0/1`) Mühendisliği ve Drift
+## 4. Tire Model & Coupled 120 Hz Powertrain
 
-- **Tutuş-Limitli Hız Duyarlı Kilit:** Tam tuş basımı her hızda ön tekerleği tepe kayma açısı bandına taşır; 300 km/sa'te ne ani spin atar ne de kütük gibi kilitlenir.
-- **Asimetrik Rampa ve Mikro-Tap:** Yükselme hızı hıza göre ölçeklenir; merkeze dönüş ~1.8×, ters yöne geçiş (opposite-lock) ~2.5× hızlıdır. `GAMMA` ($1.4\text{–}1.6$) eğrisi sayesinde 50 ms'lik kısa tıklamalar hassas şerit ayarı verir.
-- **Karşı direksiyon:** Arka aks kayması telemetriye aktarılır. Sürücü yön vermediğinde ve gövde kayması 8°’yi geçtiğinde hafif hizalama devreye girebilir. Sabit drift açısı veya savrulma torku uygulanmaz.
-- **4 Durumlu Drift Makinesi (`GRIP` → `DRIFT_ENTRY` → `DRIFT_HOLD` → `RECOVER`):** El freni bırakıldığında arka tutuş tek karede değil `0.25–0.35 s` rampayla geri gelir; bu durumlar telemetri ve sinyaller için kullanılır.
-
----
-
-## 6. Çarpışma Kalkanı (`CollisionGuard` — `_integrate_forces`)
-
-Jolt'un `get_contact_impulse()` tahminine güvenilmez; darbe analizi bir önceki adımdaki hız ($\mathbf{v}_{\text{pre}}$) ile yatay duvar normali ($\mathbf{n}$) üzerinden yapılır:
-
-- **3 Bölgeli Açısal Tepki:**
-  1. **Sıyırma ($< 22^\circ$):** Akıcı wall-slide, düşük sekme ($e \approx 0.05\text{–}0.10$), kontrollü duvar sürtünmesi ve burnu duvara paralel hizalayan hafif düzeltme.
-  2. **Eğik Darbe ($22^\circ\text{–}58^\circ$):** Kütlesel savrulma ve orta hız kaybı (%30–50), güçlü görsel şok.
-  3. **Kafa Kafaya ($> 58^\circ$):** Tok duruş, düşük sekme (pinball yok), dikey fırlama tavanı ($\Delta v_y \le 1.5\text{ m/s}$).
-- **Koruma ve Toparlanma:** Darbe sonrası `0.45 s` açısal hız sönümleme penceresi ($|\omega_y| \le 2.8\text{–}3.2\text{ rad/s}$), araç profilindeki yan darbe, tek taraflı engel ve eğik iniş eşiklerine bağlı takla koruması, ek yeri zıplama filtresi (Seam Guard) ve sert darbe sonrası **`2.0 s` alt vites tork kurtarması + anında vites düşürme**. Araç-araç temaslarında gerçek kütle oranları korunur, oyuncuya yandan/arkadan vurulmalarda spin kırpması uygulanır.
+- **Analytic C1 Slip Curve (`SimcadeTire.curve`):** Controlled by `peak_slip`, `peak_mu`, `slide_ratio`, and `falloff_width` with zero derivative at the peak for progressive, controllable breakaway.
+- **Combined Superellipse & Load Sensitivity:** Longitudinal and lateral forces share a superellipse friction envelope (`p = 2.45`). Dynamic load sensitivity scales friction smoothly while clamping extreme unloaded spikes (`load_ratio >= 0.30`).
+- **Implicit 120 Hz Driven-Wheel Inertia (`_drive_contact`):** Driven wheels balance engine drive demand against contact patch reaction using reflected wheel inertia (`I / r²`). Excess torque spins the rim smoothly instead of clipping away, feeding wheel speed directly back into engine RPM and slip ratios.
+- **Yielding Surfaces:** Surfaces with `soil_drag > 0` dissipate rolling energy capped to remaining stopping impulse, while `soil_softness > 0` lets excess torque spin treads past peak traction on loose gravel or mud.
+- **Drivetrain & Transmission (`SimcadePowertrain`):**
+  - Supports `FWD`, `RWD`, and `AWD` (with configurable `front_split`) plus load- and speed-sensitive TBR axle differentials.
+  - Automatic transmission includes slip/drift gear-hold (preventing false downshifts when sideways) and coasting downshift hysteresis (56% vs 76% cutoff on closed throttle).
+  - Manual transmission (`manual_transmission = true`, `request_shift(+1/-1)`) with overspeed downshift guard and stall prevention at rest.
+  - Standing burnout support on 2WD layouts (throttle + brake at low speed in 1st gear).
 
 ---
 
-## 7. Sıfır Bağımlılık I/O Sözleşmesi ve Veri Modeli
+## 5. Steering Control & Skill-Based Drifting
 
-Çekirdek içinde `Input`, `Camera3D`, `AudioStreamPlayer3D`, `GPUParticles3D` veya `MeshInstance3D` referansı **asla** bulunmaz.
+- **Digital Keyboard Engineering (`DrivingControl`):** Progressive turn-in rate tapers toward full lock, unwinds rapidly on key release, and accelerates opposite-lock direction changes—while scaling grip-limited lock smoothly with speed.
+- **Direct Analog Support:** Setting `controls.device_type = GAMEPAD` or `WHEEL` bypasses the digital keyboard ramp completely, feeding analog steering directly into the speed-sensitive steering rack.
+- **Manual Countersteer Rack Budget (`SimcadeDriftTuning`):** As rear slip builds, extra steering lock opens *strictly in the direction the player is steering*. Neutral input always centers to zero; no artificial yaw torque or automatic countersteering is ever injected.
+- **Progressive Rear Scrub Recovery:** Rear lateral grip recovers smoothly over `drift.recovery` seconds rather than snapping back in one physics tick, avoiding violent tank-slappers while rewarding clean throttle modulation.
 
-- **Girdi (`VehicleInputState`):** `steer`, `throttle`, `brake`, `handbrake`, `shift_request`, `external_boost`, `device_type`.
-- **Çıktı (`VehicleTelemetry` + `VisualChassisPose` + Sinyaller):** Hız, RPM, vites, 4 tekerlek temas/kayma/sıkışma, görsel şasi açıları ve `impact_occurred`, `gear_changed`, `drift_state_changed` sinyalleri.
-- **İki Seviyeli `VehicleProfile`:** Tasarımcı temel sürüş parametrelerine (`mass_kg`, `drive_type`, `front_split`, `power_hp`, `top_speed_kmh`, `grip`, `balance`, `stability`, `responsiveness`, `drift_ability`, `downforce_kg_at_200`) dokunur; `ProfileCompiler` tüm iç fizik sabitlerini otomatik türetir (uzmanlar için opsiyonel `AdvancedOverrides` alt kaynağı bulunur).
+---
+
+## 6. CollisionGuard (`_integrate_forces`)
+
+Evaluates horizontal contact normals against pre-step velocity:
+
+1. **Glancing Scrape (`< 22°`):** Low restitution, controlled tangential wall friction, and gentle nose alignment toward the barrier tangent.
+2. **Oblique Impact (`22°–58°`):** Controlled 30–50% planar speed loss, visual chassis jolt, immediate recovery downshift, and temporary low-RPM torque recovery window.
+3. **Frontal Impact (`> 58°`):** Solid stop with minimal rebound, capped vertical pop (`<= 1.5 m/s`), and immediate recovery downshift.
+4. **Dynamic Bodies (`Zone.VEHICLE`):** Preserves Jolt's real momentum transfer and mass ratios against unfrozen `RigidBody3D` vehicles/props (and anchored breakables tagged with metadata `"simcade_breakable"`).
+5. **Tunable Rollover & Seam Guard:** Single-tick flat-ground seam spikes are filtered out, while tunable side-delta, one-sided trip-ramp, and tilted-landing thresholds allow authentic rollovers when exceeded.
+
+---
+
+## 7. Optional Decoupled Modules
+
+Located in subfolders under `addons/simcade_drive/` so projects can adopt only what they need:
+
+| Module | Class | Responsibility |
+| --- | --- | --- |
+| `camera/simcade_chase_camera.gd` | `SimcadeChaseCamera` | Horizon-locked chase arm, Far/Near/Hood/Low-Orbit views, obstacle sweep, speed FOV, accel pull / brake push, subtle speed vibration, mouse orbit, impact kick |
+| `presentation/simcade_body_motion.gd` | `SimcadeBodyMotion` | Presentation-only sprung chassis roll, brake dive, squat, heave, and wheel-arch clearance clamping |
+| `input/simcade_input_collector.gd` | `SimcadeInputCollector` | Auto-switching keyboard + gamepad adapter with analog stick curves, trigger deadzones, shoulder shifting, and reverse hold |
+| `surface/simcade_surface.gd`, `simcade_surface_sampler.gd` | `SimcadeSurface`, `SimcadeSurfaceSampler` | Built-in Asphalt, Wet Asphalt, Gravel, Mud, and Ice surface presets + XZ zone sampling |
